@@ -19,7 +19,7 @@ use ParticleAcademy\Conformance\Conformance;
  * mean "whatever is newest the day CI runs". Move it only after re-running
  * every suite here against the new version.
  */
-const FORMULA_SUITE_VERSION = '0.39.0';
+const FORMULA_SUITE_VERSION = '0.62.0';
 
 it('runs against the pinned fixture set, and says which', function (): void {
     echo "\nfancy-conformance installed: ".Conformance::version().', pinned: '.FORMULA_SUITE_VERSION."\n";
