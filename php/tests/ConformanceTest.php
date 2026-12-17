@@ -14,12 +14,12 @@ use ParticleAcademy\Conformance\Conformance;
  * Every skip is printed by id. Rows in Goldens::EXPORT_PRECISION are run and
  * asserted at the precision the export really kept.
  *
- * The pin is EXACT, as in fancy-expr: composer.lock is not committed, so the
- * require-dev constraint is the only thing CI resolves from, and a range would
- * mean "whatever is newest the day CI runs". Move it only after re-running
- * every suite here against the new version.
+ * composer.lock is not committed, so the require-dev constraint is the only
+ * thing CI resolves from. It is a caret on one minor (`^0.64.0`, patches only),
+ * and the installed version is still asserted exactly. Move it only after
+ * re-running every suite here against the new version.
  */
-const FORMULA_SUITE_VERSION = '0.62.0';
+const FORMULA_SUITE_VERSION = '0.64.0';
 
 it('runs against the pinned fixture set, and says which', function (): void {
     echo "\nfancy-conformance installed: ".Conformance::version().', pinned: '.FORMULA_SUITE_VERSION."\n";
@@ -27,7 +27,7 @@ it('runs against the pinned fixture set, and says which', function (): void {
     expect(Conformance::version())->toBe(FORMULA_SUITE_VERSION);
 
     $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
-    expect($composer['require-dev']['particle-academy/fancy-conformance'] ?? null)->toBe(FORMULA_SUITE_VERSION);
+    expect($composer['require-dev']['particle-academy/fancy-conformance'] ?? null)->toBe('^'.FORMULA_SUITE_VERSION);
 });
 
 it('runs every formula suite the fixture set has', function (): void {
