@@ -45,6 +45,13 @@ consumer must do.
   rounding the largest double reaches infinity (`=TEXT(1.7976931348623157E+308,"0")`).
   **Output changes** from a wrong string to `#NUM!`, as in the TypeScript leg.
   Consumer action: none.
+- **PHP: ROUND, ROUNDUP, ROUNDDOWN, TRUNC, INT, CEILING, FLOOR and MROUND never
+  return infinity.** `=ROUND(1.7976931348623157E+308,0)` rounds up past the
+  largest double at 15 digits and returned `INF`, which `json_encode()` refuses,
+  so a host encoding the evaluation got `false`. CEILING did the same, and
+  `=MROUND(1E+308,1E-10)` answered `1E-10`. Each is now `#NUM!` "The result is
+  too large.", as operators and the TypeScript leg already were (SPEC.md 6.2).
+  **Output changes** only for results that overflow. Consumer action: none.
 
 ## [0.2.0] - 2026-12-21
 

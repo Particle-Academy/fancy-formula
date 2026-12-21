@@ -60,6 +60,20 @@ test('TEXT of a number too large to format is #NUM!, not a wrong digit', functio
         ->and(boundsValue('=TEXT(1.5E+306,"0%")')['v'])->toStartWith('15000000000000000')->toEndWith('%')->toHaveLength(310);
 });
 
+test('rounding that overflows to infinity is #NUM! and the evaluation stays JSON', function (string $formula) {
+    $out = (new Engine)->evaluate(boundsRequest($formula));
+
+    expect(json_encode($out))->not->toBeFalse(json_last_error_msg())
+        ->and($out->toArray()['results']['x']['value'])->toBe(['t' => 'error', 'v' => '#NUM!', 'detail' => 'The result is too large.']);
+})->with([
+    'ROUND' => '=ROUND(1.7976931348623157E+308,0)',
+    'ROUNDUP' => '=ROUNDUP(-1.7976931348623157E+308,-300)',
+    'TRUNC' => '=TRUNC(1.7976931348623157E+308)',
+    'INT' => '=INT(1.7976931348623157E+308)',
+    'CEILING' => '=CEILING(1E+308,1E-10)',
+    'MROUND' => '=MROUND(1E+308,1E-10)',
+]);
+
 test('spans that fit still lay out', function () {
     $out = (new Engine)->evaluate(boundsRequest('=COUNTA(t)', ['inputs' => ['t' => ['type' => 'table', 'table' => ['rows' => [
         ['cells' => [['t' => 'number', 'v' => 1, 'rowSpan' => 2, 'colSpan' => 2], ['t' => 'number', 'v' => 2]]],

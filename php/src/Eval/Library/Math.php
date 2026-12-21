@@ -322,7 +322,14 @@ trait Math
             return $places;
         }
 
-        return Decimal::round($x, max(-308, min(308, $places)), $mode);
+        // The largest doubles round UP out of range at 15 digits.
+        return self::settle(Decimal::round($x, max(-308, min(308, $places)), $mode));
+    }
+
+    /** Infinity never surfaces (SPEC.md 6.2): an overflowed result is #NUM!. */
+    private static function settle(float $x): float|ErrorValue
+    {
+        return Decimal::finite($x) ?? ErrorValue::num('The result is too large.');
     }
 
     /** MROUND(n, m): n/m rounded half away from zero, times m; mixed signs are #NUM!. */
@@ -339,9 +346,12 @@ trait Math
         if (($n > 0) !== ($m > 0)) {
             return ErrorValue::num('MROUND needs a number and a multiple of the same sign.');
         }
-        $q = Decimal::round($n / $m, 0, Decimal::HALF);
+        $q = self::settle($n / $m);
+        if ($q instanceof ErrorValue) {
+            return $q;
+        }
 
-        return Decimal::snap($q * $m);
+        return self::settle(Decimal::snap(Decimal::round($q, 0, Decimal::HALF) * $m));
     }
 
     /**
@@ -366,7 +376,7 @@ trait Math
         $q = Decimal::snap($x / $f);
         $q = $ceiling ? ceil($q) : floor($q);
 
-        return Decimal::snap($q * $f);
+        return self::settle(Decimal::snap($q * $f));
     }
 
     /** INT: down to the integer below, on the 15-digit value. */
@@ -377,7 +387,7 @@ trait Math
             return $x;
         }
 
-        return Decimal::round($x, 0, $x < 0 ? Decimal::UP : Decimal::DOWN);
+        return self::settle(Decimal::round($x, 0, $x < 0 ? Decimal::UP : Decimal::DOWN));
     }
 
     private function unaryMath(array $a, callable $f): float|ErrorValue
