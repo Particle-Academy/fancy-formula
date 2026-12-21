@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FancyFormula\Eval;
 
 use FancyFormula\Dates;
+use FancyFormula\Limits;
 use FancyFormula\Value\Blank;
 use FancyFormula\Value\ErrorValue;
 use FancyFormula\Value\Matrix;
@@ -172,6 +173,7 @@ final class Input
 
         $grid = [];
         $covered = [];
+        $slots = 0;
         $width = null;
         foreach (array_values($rows) as $r => $row) {
             $cells = is_array($row) ? ($row['cells'] ?? null) : null;
@@ -196,7 +198,16 @@ final class Input
                 }
                 $grid[$r][$c] = $cell;
                 $colSpan = is_int($cell['colSpan'] ?? null) ? max(1, $cell['colSpan']) : 1;
-                $rowSpan = is_int($cell['rowSpan'] ?? null) ? max(1, $cell['rowSpan']) : 1;
+                // One row past the last is enough to know a span reaches below it.
+                $rowSpan = min(is_int($cell['rowSpan'] ?? null) ? max(1, $cell['rowSpan']) : 1, count($rows) - $r + 1);
+                // Count the slots before marking any, so a huge span is a
+                // problem rather than an allocation (the TypeScript leg's bound).
+                $slots += $rowSpan * $colSpan;
+                if ($slots > Limits::TABLE['maxInputCells'][1]) {
+                    $this->problems[] = "{$this->binding} lays out to more than ".Limits::TABLE['maxInputCells'][1].' cells.';
+
+                    return;
+                }
                 for ($dr = 0; $dr < $rowSpan; $dr++) {
                     for ($dc = 0; $dc < $colSpan; $dc++) {
                         if ($dr > 0 || $dc > 0) {

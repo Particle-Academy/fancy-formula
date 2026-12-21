@@ -25,6 +25,14 @@ consumer must do.
   with "covers 18446744073709551616 cells", the same message as the TypeScript
   leg. Consumer action: none; a host that caught `TypeError` around `evaluate()`
   for this now gets an ordinary abort result instead.
+- **PHP: a table cell with a huge `rowSpan` or `colSpan` is a check problem, not
+  an out-of-memory crash.** A span of two billion marked every covered slot
+  before anything looked at the size, even in `check()`. A table that lays out
+  to more than 5,000,000 cells (the `maxInputCells` ceiling) is now
+  `FORMULA_INPUT_INVALID` "lays out to more than 5000000 cells", and a row span
+  is measured only one row past the table's end, which is enough to report "a
+  span reaching below its last row". Both messages match the TypeScript leg.
+  Consumer action: none.
 
 ## [0.2.0] - 2026-12-21
 

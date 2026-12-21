@@ -20,3 +20,29 @@ test('a range past every integer is a range-limit abort, not a TypeError', funct
     expect($out)->toMatchArray(['ok' => false, 'code' => 'FORMULA_LIMIT_RANGE', 'at' => 'x'])
         ->and($out['message'])->toBe('A!A1:B99999999999999999999 covers 18446744073709551616 cells; the limit is '.$out['limit'].'.');
 });
+
+test('a table span of two billion is a problem, not an allocation', function () {
+    $table = static fn (array $cell): array => [
+        'type' => 'table',
+        'table' => ['rows' => [['cells' => [['t' => 'number', 'v' => 1] + $cell]]]],
+    ];
+    $report = (new Engine)->check(boundsRequest('=1', ['inputs' => [
+        'down' => $table(['rowSpan' => 2_000_000_000]),
+        'across' => $table(['colSpan' => 2_000_000_000]),
+    ]]))->toArray();
+
+    $found = array_map(static fn (array $d): array => [$d['target'], $d['message']], $report['diagnostics']);
+    expect($found)->toBe([
+        ['across', 'across lays out to more than 5000000 cells.'],
+        ['down', 'down has a span reaching below its last row.'],
+    ]);
+});
+
+test('spans that fit still lay out', function () {
+    $out = (new Engine)->evaluate(boundsRequest('=COUNTA(t)', ['inputs' => ['t' => ['type' => 'table', 'table' => ['rows' => [
+        ['cells' => [['t' => 'number', 'v' => 1, 'rowSpan' => 2, 'colSpan' => 2], ['t' => 'number', 'v' => 2]]],
+        ['cells' => [['t' => 'number', 'v' => 3]]],
+    ]]]]]))->toArray();
+
+    expect($out['results']['x']['value'])->toBe(n(3));
+});
