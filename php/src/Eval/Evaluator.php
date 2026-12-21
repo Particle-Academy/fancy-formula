@@ -192,6 +192,7 @@ final class Evaluator
 
     private function readCells(string $key, int $r1, int $c1, int $r2, int $c2, string $label): Matrix
     {
+        // A float when the count overflows 64 bits; rangeCells() refuses it.
         $cells = ($r2 - $r1 + 1) * ($c2 - $c1 + 1);
         $this->budget->rangeCells($cells, $label);
         $this->budget->step($cells);

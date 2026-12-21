@@ -248,9 +248,15 @@ final class Workbook
     public function read(string $sheetKey, int $r1, int $c1, int $r2, int $c2): Matrix
     {
         $rows = [];
-        for ($r = $r1; $r <= $r2; $r++) {
+        // By COUNT, not by comparing rows: at PHP_INT_MAX, $r++ turns into a
+        // float that still compares <= $r2, and the loop never ends.
+        $height = $r2 - $r1 + 1;
+        $width = $c2 - $c1 + 1;
+        for ($i = 0; $i < $height; $i++) {
+            $r = $r1 + $i;
             $row = [];
-            for ($c = $c1; $c <= $c2; $c++) {
+            for ($j = 0; $j < $width; $j++) {
+                $c = $c1 + $j;
                 if (isset($this->formulaCells[$sheetKey][$r][$c])) {
                     $value = $this->results[$this->formulaCells[$sheetKey][$r][$c]] ?? Blank::get();
                     $row[] = $value instanceof Matrix ? $value->first() : $value;

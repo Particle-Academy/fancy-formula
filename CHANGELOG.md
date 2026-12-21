@@ -12,6 +12,20 @@ consumer must do.
 
 ## [Unreleased]
 
+### Fixed
+
+- **PHP: a reference to a row past 2^63 no longer runs out of memory.**
+  `=A!A99999999999999999999` reads one cell, but the read loop compared rows, and
+  at `PHP_INT_MAX` the row counter turned into a float that never passed the end,
+  so the evaluation looped until memory ran out. Cells are now read by count, as
+  the TypeScript leg does: that formula reads one empty cell. **Output changes**
+  only for such a reference, which never returned before. Consumer action: none.
+- **PHP: a range whose cell count overflows 64 bits is a `FORMULA_LIMIT_RANGE`
+  abort**, not an uncaught `TypeError`. `=A!A1:B99999999999999999999` now aborts
+  with "covers 18446744073709551616 cells", the same message as the TypeScript
+  leg. Consumer action: none; a host that caught `TypeError` around `evaluate()`
+  for this now gets an ordinary abort result instead.
+
 ## [0.2.0] - 2026-12-21
 
 **The TypeScript leg: `@particle-academy/fancy-formula` on npm.** Nothing in the

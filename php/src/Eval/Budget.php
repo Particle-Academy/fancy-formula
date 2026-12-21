@@ -57,11 +57,13 @@ final class Budget
         }
     }
 
-    public function rangeCells(int $cells, string $ref): void
+    /** $cells is a float when the count overflows 64 bits: always past the limit. */
+    public function rangeCells(int|float $cells, string $ref): void
     {
         $max = $this->limits->get('maxRangeCells');
         if ($cells > $max) {
-            throw new LimitExceeded('FORMULA_LIMIT_RANGE', $max, "{$ref} covers {$cells} cells; the limit is {$max}.");
+            $count = is_int($cells) ? (string) $cells : sprintf('%.0f', $cells);
+            throw new LimitExceeded('FORMULA_LIMIT_RANGE', $max, "{$ref} covers {$count} cells; the limit is {$max}.");
         }
     }
 }

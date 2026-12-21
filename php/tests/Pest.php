@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use FancyFormula\Engine;
 use FancyFormula\Value\Values;
 
 /*
@@ -37,4 +38,23 @@ function expectValue(array $actual, array $expected, string $why): void
         return;
     }
     expect($actual)->toBe($expected, $why);
+}
+
+/**
+ * A request for one formula `x` (or several, by name).
+ *
+ * @param  string|array<string, string>  $formulas
+ */
+function boundsRequest(string|array $formulas, array $extra = []): array
+{
+    return ['version' => 1, 'formulas' => is_string($formulas) ? ['x' => $formulas] : $formulas] + $extra;
+}
+
+/** The value of formula `x`, after an evaluation that must succeed. */
+function boundsValue(string $formula, array $extra = []): array
+{
+    $out = (new Engine)->evaluate(boundsRequest($formula, $extra))->toArray();
+    expect($out['ok'])->toBeTrue(json_encode($out, JSON_PARTIAL_OUTPUT_ON_ERROR));
+
+    return $out['results']['x']['value'];
 }
