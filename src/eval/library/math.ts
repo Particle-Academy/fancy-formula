@@ -6,6 +6,7 @@
  * coerced (`SUM(1,"2",TRUE)` is 4).
  */
 import { finite, roundTo, snap, type RoundMode } from "../../decimal";
+import { wholePower } from "../../power";
 import type { TraceCriteria } from "../../types";
 import { Matrix } from "../../value/matrix";
 import { BLANK, compareNumbers, ErrorValue, parseNumber, toNumber } from "../../value/values";
@@ -46,6 +47,9 @@ export function power(x: number, y: number): Num {
     if (root === Math.floor(root) && Math.abs(root) % 2 === 1) return settle(-((-x) ** y));
     return ErrorValue.num("A negative number to a fractional power.");
   }
+  // A whole power is exact arithmetic, the same on every engine; only a
+  // fractional one is libm's (SPEC.md section 6, item 5).
+  if (x !== 0 && Number.isFinite(x) && Number.isInteger(y)) return settle(wholePower(x, y));
   return settle(x ** y);
 }
 

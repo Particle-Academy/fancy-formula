@@ -184,7 +184,9 @@ final class TsReference
         $out = [];
         foreach ($texts as $a) {
             foreach ($texts as $b) {
-                $out[] = [$a, $b, Values::compareText($a, $b), strcmp($a, $b)];
+                // The sign only: strcmp() returns memcmp()'s value, which is
+                // -1/1 on Windows and the byte difference on Linux.
+                $out[] = [$a, $b, Values::compareText($a, $b), strcmp($a, $b) <=> 0];
             }
         }
 

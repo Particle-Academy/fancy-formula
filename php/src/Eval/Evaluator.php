@@ -14,6 +14,7 @@ use FancyFormula\Value\Blank;
 use FancyFormula\Value\ErrorValue;
 use FancyFormula\Value\Matrix;
 use FancyFormula\Value\Values;
+use FancyFormula\WholePower;
 
 /**
  * The tree-walking evaluator (plan section 2). Pure: it reads the Workbook,
@@ -392,6 +393,11 @@ final class Evaluator
             }
 
             return ErrorValue::num('A negative number to a fractional power.');
+        }
+        // A whole power is exact arithmetic, the same on every platform; only a
+        // fractional one is libm's (SPEC.md section 6, item 5).
+        if ($x != 0.0 && is_finite($x) && $y == floor($y) && is_finite($y)) {
+            return Decimal::finite(WholePower::of($x, $y)) ?? ErrorValue::num('The result is too large.');
         }
 
         return Decimal::finite($x ** $y) ?? ErrorValue::num('The result is too large.');

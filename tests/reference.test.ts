@@ -93,6 +93,43 @@ describe("numbers", () => {
     ).toEqual([]);
   });
 
+  // `**` is not the same function on every engine: Node 22's V8 answers
+  // 10^-5 as 0.000009999999999999999 where Node 24 and PHP answer 0.00001. A
+  // whole power is exact arithmetic, so it is held to the correctly rounded
+  // double, and a decimal literal is an oracle that does not call pow().
+  it("raises to a whole power correctly rounded, on every engine", () => {
+    const answer = (x: number, y: number): number | string => {
+      const r = power(x, y);
+      return typeof r === "number" ? r : r.code;
+    };
+    const wrong: string[] = [];
+    for (let k = 1; k <= 330; k++) {
+      const sign = k % 2 === 0 ? 1 : -1;
+      for (const [x, y, want] of [
+        [10, -k, Number(`1e-${k}`)],
+        [10, k, Number(`1e${k}`)],
+        [-10, -k, sign * Number(`1e-${k}`)],
+        [-10, k, sign * Number(`1e${k}`)],
+      ]) {
+        const expected = Number.isFinite(want) ? want : "#NUM!";
+        const got = answer(x, y);
+        if (got !== expected) wrong.push(`${x}^${y} = ${got}, want ${expected}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(answer(1.0833, 12)).toBe(2.6120706404537457);
+    expect(answer(2, -1074)).toBe(5e-324);
+    expect(answer(2, -1075)).toBe(0); // exactly half the least subnormal: ties to even
+    expect(answer(3, -679)).toBe(0); // below half of it: zero
+    expect(answer(2, 1023)).toBe(Number("8.98846567431158e307"));
+    expect(answer(2, 1024)).toBe("#NUM!");
+    // Python's float(Fraction(x) ** n): the exact power, rounded once.
+    expect(answer(1.0000001, 100000)).toBe(1.0100501665850403);
+    expect(answer(0.95, 60)).toBe(0.046069798986951946);
+    expect(answer(1.005, 360)).toBe(6.0225752122629865);
+    expect(answer(-1.2, -37)).toBe(-0.0011756929019845804);
+  });
+
   it("formats with TEXT codes as PHP does", () => {
     expect(
       disagreements(REFERENCE.formats, ([x, format, expected]) => ({ expected, actual: numberFormat(x, format) })),

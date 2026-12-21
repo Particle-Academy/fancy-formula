@@ -80,6 +80,15 @@ fingerprint differ. Move both together, when an answer can change.
   names and addresses because it decides which requests are accepted.
 - JSON for fingerprints is written by `src/json.ts` with PHP's float text and
   escapes, not by `JSON.stringify`.
+- `**` is not one function: Node 22 and Node 24 answer `10 ** -5` differently,
+  and PHP's libm answers `10 ** 126` differently on Windows and Linux. A WHOLE
+  power goes through `WholePower::of()` / `src/power.ts` in both legs, the same
+  IEEE operations line for line, so it is one double everywhere. CI runs Node 22
+  and this machine may not: run `tests/reference.test.ts` under the oldest Node
+  `engines` allows before you trust a numeric change.
+- The reference file must not hold a value that depends on the platform. It
+  records `strcmp()`'s sign, because the magnitude is whatever the C library's
+  `memcmp()` returns: -1/1 on Windows, the byte difference on Linux.
 
 **Where the port differs on purpose.** In each the PHP leg stops, throws or
 returns something the specification forbids, and `tests/host.test.ts` pins the
@@ -97,8 +106,8 @@ can hit a backtracking limit. Change one, change the other.
 
 **Known differences that remain:** JavaScript puts integer-like object keys
 first, so diagnostics about digit-named columns can come in another order; the
-two runtimes lower-case 28 recent Unicode code points differently; `^` can
-differ in the last bit (SPEC.md 6.5); `5e3` in a request's `limits` is an integer
+two runtimes lower-case 28 recent Unicode code points differently; `^` with a
+FRACTIONAL exponent can differ in the last bit (SPEC.md 6.5); `5e3` in a request's `limits` is an integer
 in JavaScript and a float, so ignored, in PHP. `StubEngine` has no TypeScript
 version.
 

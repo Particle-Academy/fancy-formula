@@ -18,6 +18,21 @@ consumer must do.
   to format (`#NUM!` in both legs), which it skipped while the PHP leg printed a
   wrong number. `CONTRIBUTING.md` lists the four behaviours the two legs now
   share. Test-only; nothing to do.
+- **Both legs: `^` and POWER with a whole exponent are the correctly rounded
+  double, the same on every platform and runtime.** They used the language's
+  own power function, which is not one function: PHP's libm answers `=10^23` as
+  `1.0000000000000001E+23` everywhere and `=10^126` or `=10^210` differently on
+  Windows and Linux, and Node 22's V8 answers `=10^-5` as
+  `0.000009999999999999999` where Node 24 answers `0.00001`. A whole power is
+  now computed by one double-double algorithm written out in both legs
+  (`WholePower::of()`, `src/power.ts`) and rounded once. **Output changes** in
+  the last bit for the whole powers a platform's pow() misrounded, always toward
+  the exact answer. A fractional exponent still uses pow() (SPEC.md 6.5).
+  Consumer action: none, unless you pinned a misrounded value in your own tests.
+- Tests: `scripts/build-ts-reference.php` records the sign of `strcmp()`, not
+  its value, which is `memcmp()`'s and differs by platform (-1/1 on Windows,
+  the byte difference on Linux). The committed reference is unchanged, and now
+  regenerates byte for byte on Linux too. Test-only; nothing to do.
 
 ### Fixed
 
