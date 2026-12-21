@@ -39,6 +39,12 @@ consumer must do.
   into a float; so did EDATE when its result passed 2^63. Both now answer as the
   TypeScript leg does. Every serial that worked before gives the same answer.
   Consumer action: none.
+- **PHP: TEXT of a number too large to format is `#NUM!` "The number is too
+  large to format."** `=TEXT(1.5E+308,"0%")` printed `1%`: the percent scaling
+  overflowed to infinity and its "digits" were read as a 1. The same holds when
+  rounding the largest double reaches infinity (`=TEXT(1.7976931348623157E+308,"0")`).
+  **Output changes** from a wrong string to `#NUM!`, as in the TypeScript leg.
+  Consumer action: none.
 
 ## [0.2.0] - 2026-12-21
 

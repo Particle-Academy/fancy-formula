@@ -69,6 +69,9 @@ trait TextDate
             return is_string($value) ? $value : $x;
         }
         $out = self::numberFormat($x, $format);
+        if ($out instanceof ErrorValue) {
+            return $out;
+        }
         if ($out === null) {
             return ErrorValue::value("The format \"{$format}\" is not a number or percent format; other TEXT formats arrive in a later slice.");
         }
@@ -77,8 +80,11 @@ trait TextDate
         return $out;
     }
 
-    /** Render a number with a number/percent format code, or null when unsupported. */
-    public static function numberFormat(float $x, string $format): ?string
+    /**
+     * Render a number with a number/percent format code, or null when
+     * unsupported; #NUM! when the number scaled for the code is infinite.
+     */
+    public static function numberFormat(float $x, string $format): string|ErrorValue|null
     {
         if (strcasecmp($format, 'General') === 0 || $format === '') {
             return Decimal::general($x);
@@ -109,7 +115,12 @@ trait TextDate
 
         $value = abs($x) * (100 ** $percents);
         $decimals = strlen($fracPattern);
-        $rounded = Decimal::round($value, $decimals, Decimal::HALF);
+        // `%` multiplies by 100 (1.5E+308 * 100 is INF), and rounding the
+        // largest double to 15 digits passes it: neither has digits to print.
+        $rounded = is_finite($value) ? Decimal::round($value, $decimals, Decimal::HALF) : INF;
+        if (! is_finite($rounded)) {
+            return ErrorValue::num('The number is too large to format.');
+        }
         $text = $decimals > 0 ? sprintf('%.'.$decimals.'F', $rounded) : sprintf('%.0F', $rounded);
         [$int, $frac] = array_pad(explode('.', $text, 2), 2, '');
 

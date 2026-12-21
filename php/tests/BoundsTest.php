@@ -52,6 +52,14 @@ test('the calendar still reaches as far as 64 bits allow', function () {
     expect(boundsValue('=YEAR(9223372036853000000)'))->toBe(n(25252734927763590));
 });
 
+test('TEXT of a number too large to format is #NUM!, not a wrong digit', function () {
+    $tooLarge = ['t' => 'error', 'v' => '#NUM!', 'detail' => 'The number is too large to format.'];
+    expect(boundsValue('=TEXT(1.5E+308,"0%")'))->toBe($tooLarge)
+        ->and(boundsValue('=TEXT(1.7976931348623157E+308,"0")'))->toBe($tooLarge)
+        // Just under the edge it still prints (the double's exact digits).
+        ->and(boundsValue('=TEXT(1.5E+306,"0%")')['v'])->toStartWith('15000000000000000')->toEndWith('%')->toHaveLength(310);
+});
+
 test('spans that fit still lay out', function () {
     $out = (new Engine)->evaluate(boundsRequest('=COUNTA(t)', ['inputs' => ['t' => ['type' => 'table', 'table' => ['rows' => [
         ['cells' => [['t' => 'number', 'v' => 1, 'rowSpan' => 2, 'colSpan' => 2], ['t' => 'number', 'v' => 2]]],
