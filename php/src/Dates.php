@@ -26,6 +26,37 @@ final class Dates
         return self::civilFromDays($serial + self::EPOCH);
     }
 
+    /**
+     * civil(), or null when the calendar arithmetic would leave 64 bits
+     * (civilFromDays adds 719468 to serial + EPOCH). The TypeScript leg's
+     * foldSerial() refuses exactly these serials.
+     *
+     * @return array{0: int, 1: int, 2: int}|null
+     */
+    public static function civilInRange(int $serial): ?array
+    {
+        if ($serial > PHP_INT_MAX - 719468 - self::EPOCH || $serial < PHP_INT_MIN - self::EPOCH) {
+            return null;
+        }
+
+        return self::civil($serial);
+    }
+
+    /**
+     * serial(), or null when it leaves 64 bits. Whole 400-year cycles are
+     * split off first, so the arithmetic overflows only when the answer does
+     * (for a serial at or after the epoch, which is all EDATE can reach).
+     */
+    public static function serialInRange(int $y, int $m, int $d): ?int
+    {
+        $cycles = intdiv($y - (($y % 400) + 400) % 400, 400);
+        $first = self::serial($y - $cycles * 400, $m, $d);
+        $rest = (($first % 146097) + 146097) % 146097;
+        $total = ($cycles + intdiv($first - $rest, 146097)) * 146097 + $rest;
+
+        return is_int($total) ? $total : null;
+    }
+
     /** Days since 1970-01-01 of a proleptic Gregorian date. */
     public static function daysFromCivil(int $y, int $m, int $d): int
     {

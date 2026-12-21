@@ -38,6 +38,20 @@ test('a table span of two billion is a problem, not an allocation', function () 
     ]);
 });
 
+test('a date past the calendar is #NUM!, never a TypeError', function (string $formula) {
+    expect(boundsValue($formula))->toBe(['t' => 'error', 'v' => '#NUM!', 'detail' => 'The date is out of range.']);
+})->with([
+    'YEAR' => '=YEAR(9223372036854774784)',
+    'MONTH' => '=MONTH(9223372036854774784)',
+    'EDATE' => '=EDATE(9223372036854774784,1)',
+    'EOMONTH' => '=EOMONTH(9223372036854774784,1)',
+    'EDATE far ahead' => '=EDATE(9223372036854000000,1000000000000000)',
+]);
+
+test('the calendar still reaches as far as 64 bits allow', function () {
+    expect(boundsValue('=YEAR(9223372036853000000)'))->toBe(n(25252734927763590));
+});
+
 test('spans that fit still lay out', function () {
     $out = (new Engine)->evaluate(boundsRequest('=COUNTA(t)', ['inputs' => ['t' => ['type' => 'table', 'table' => ['rows' => [
         ['cells' => [['t' => 'number', 'v' => 1, 'rowSpan' => 2, 'colSpan' => 2], ['t' => 'number', 'v' => 2]]],

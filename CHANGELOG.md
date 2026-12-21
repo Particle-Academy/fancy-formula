@@ -33,6 +33,12 @@ consumer must do.
   is measured only one row past the table's end, which is enough to report "a
   span reaching below its last row". Both messages match the TypeScript leg.
   Consumer action: none.
+- **PHP: YEAR, MONTH, DAY, EDATE and EOMONTH of a serial past the 64-bit
+  calendar are `#NUM!` "The date is out of range."**, not an uncaught
+  `TypeError`. `=YEAR(9223372036854774784)` overflowed the calendar arithmetic
+  into a float; so did EDATE when its result passed 2^63. Both now answer as the
+  TypeScript leg does. Every serial that worked before gives the same answer.
+  Consumer action: none.
 
 ## [0.2.0] - 2026-12-21
 

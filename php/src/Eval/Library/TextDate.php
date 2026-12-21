@@ -269,7 +269,9 @@ trait TextDate
             return ErrorValue::num('A date serial cannot be negative.');
         }
 
-        return (float) Dates::civil((int) floor($x))[$part];
+        $civil = Dates::civilInRange((int) floor($x));
+
+        return $civil === null ? ErrorValue::num('The date is out of range.') : (float) $civil[$part];
     }
 
     /** EDATE / EOMONTH(start, months): the day clamps to the target month's end. */
@@ -286,12 +288,20 @@ trait TextDate
         if ($start < 0) {
             return ErrorValue::num('A date serial cannot be negative.');
         }
-        [$y, $m, $d] = Dates::civil((int) floor($start));
+        $civil = Dates::civilInRange((int) floor($start));
+        if ($civil === null) {
+            return ErrorValue::num('The date is out of range.');
+        }
+        [$y, $m, $d] = $civil;
+        // $months is at most 1e15 and $y at most ~2.5e16, so the index fits.
         $index = $y * 12 + ($m - 1) + $months;
         $y = intdiv($index - (($index % 12) + 12) % 12, 12);
         $m = (($index % 12) + 12) % 12 + 1;
         $last = Dates::daysInMonth($y, $m);
-        $serial = Dates::serial($y, $m, $endOfMonth ? $last : min($d, $last));
+        $serial = Dates::serialInRange($y, $m, $endOfMonth ? $last : min($d, $last));
+        if ($serial === null) {
+            return ErrorValue::num('The date is out of range.');
+        }
         if ($serial < 0) {
             return ErrorValue::num('The date is before 1899-12-30.');
         }
