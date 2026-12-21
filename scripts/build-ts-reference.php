@@ -228,11 +228,7 @@ final class TsReference
         $out = [];
         foreach ($formats as $f) {
             foreach ($xs as $x) {
-                // Past the largest double the PHP leg prints a wrong number
-                // (TEXT(1.5E+308,"0%") is "1%"); the TypeScript leg says #NUM!.
-                if (is_infinite($x * 100 ** substr_count($f, '%'))) {
-                    continue;
-                }
+                // Past the largest double (TEXT(1.5E+308,"0%")) both legs say #NUM!.
                 $out[] = [$x, $f, Evaluator::numberFormat($x, $f)];
             }
         }

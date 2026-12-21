@@ -12,6 +12,13 @@ consumer must do.
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: `tests/fixtures/php-reference.json` now holds TEXT of numbers too large
+  to format (`#NUM!` in both legs), which it skipped while the PHP leg printed a
+  wrong number. `CONTRIBUTING.md` lists the four behaviours the two legs now
+  share. Test-only; nothing to do.
+
 ### Fixed
 
 - **PHP: a reference to a row past 2^63 no longer runs out of memory.**
