@@ -1,0 +1,71 @@
+{
+  "name": "@particle-academy/fancy-formula",
+  "version": "0.2.0",
+  "description": "A deterministic spreadsheet-formula engine with Google Sheets semantics: the TypeScript leg. Formulas are code, inputs are always values, and every output carries a trace of what it read. Zero runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "SPEC.md",
+    "CHANGELOG.md",
+    "AGENTS.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Particle-Academy/fancy-formula.git"
+  },
+  "homepage": "https://github.com/Particle-Academy/fancy-formula#readme",
+  "bugs": "https://github.com/Particle-Academy/fancy-formula/issues",
+  "keywords": [
+    "formula",
+    "spreadsheet",
+    "google-sheets",
+    "evaluator",
+    "sandbox",
+    "deterministic",
+    "pricing",
+    "cross-language",
+    "particle-academy"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@particle-academy/fancy-conformance": "^0.64.0",
+    "@types/node": "^22",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1",
+    "source-map-js": "^1.2.2"
+  }
+}

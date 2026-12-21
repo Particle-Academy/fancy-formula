@@ -8,10 +8,10 @@ on:
 permissions:
   contents: read
 
-# ONE implementation today (PHP), so ONE required language job: `php`. The
-# TypeScript and Python legs (plan phase P4) each add their own required job in
-# the commit that adds the code -- a language whose suite does not run in CI is
-# a language whose agreement with the others is a claim rather than a result.
+# TWO implementations, TWO required language jobs: `node` and `php`. The Python
+# leg adds its own in the commit that adds the code -- a language whose suite
+# does not run in CI is a language whose agreement with the others is a claim
+# rather than a result.
 #
 # No matrix on purpose: a matrix renames the check context to `php (8.4)`, and a
 # required context that no job emits deadlocks every PR without saying why.
@@ -99,6 +99,31 @@ jobs:
           node .third-party-allowlist/third-party/check.mjs --repo .
           node -e "require('node:fs').rmSync('.third-party-allowlist',{recursive:true,force:true})"
 
+  node:
+    needs: allowlist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      # NOT `npm test --if-present`. An absent script makes that step pass by
+      # doing nothing, and a green tick over zero assertions is worse than a red
+      # one.
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
   php:
     needs: allowlist
     runs-on: ubuntu-latest
@@ -121,8 +146,8 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Test
-        # php/tests, not Pest's default tests/ (which is reserved for the
-        # TypeScript leg). Without the flag Pest exits on a missing directory.
+        # php/tests, not Pest's default tests/ (which is the
+        # TypeScript leg's). Without the flag Pest exits on a missing directory.
         run: vendor/bin/pest --test-directory=php/tests
 
       - name: Lint

@@ -12,6 +12,29 @@ consumer must do.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+**The TypeScript leg: `@particle-academy/fancy-formula` on npm.** Nothing in the
+PHP API or its answers changed. If you use the PHP package, there is nothing to
+do.
+
+### Added
+
+- `@particle-academy/fancy-formula`, for Node 22 or newer, with zero runtime
+  dependencies: `Engine` (`check()`, `evaluate()`, `Engine.functions()`),
+  `Formula.parse()`, `Limits`, `FixedClock`, `Seed`, `FunctionPolicy`, providers,
+  `violationRefusal()` and types for every shape in `schema/`. The schemas ship
+  in the package as `@particle-academy/fancy-formula/schema/*`.
+- It runs the same 687 Google Sheets rows as the PHP leg (482 pass, 205 are
+  skipped with the same reasons) and is also held to
+  `tests/fixtures/php-reference.json`, thousands of answers printed by the PHP
+  leg. Fingerprints are equal across the two languages.
+- `Engine::ENGINE` stays `fancy-formula 0.1.0` in both languages: it names the
+  behaviour, which did not change, and it is part of every fingerprint.
+- CI runs the TypeScript suite as a second required job, `node`. A version tag
+  now publishes the npm package behind the lab-certificate gate; Packagist still
+  syncs from the tag.
+
 ### Changed
 
 - fancy-conformance range moved to ^0.64.0 (dev-only; was 0.62.0). Test-only; no runtime change, nothing to do.
@@ -21,6 +44,9 @@ consumer must do.
 
 ### Fixed
 
+- **SPEC.md 6.3** said JavaScript's `toExponential(14)` agrees with PHP's
+  `sprintf('%.14e')` bit for bit. It does not on exact ties, and the text now
+  says so. The rule itself did not change.
 - **Docs:** the README Status no longer says P1 slice 1 is unreleased. It shipped as 0.1.0 and is on Packagist.
 
 ## [0.1.0] - 2026-10-29

@@ -3,8 +3,8 @@
 **Spec version 1. Status: P0 — frozen shapes, open semantics.**
 
 This file is the specification. The implementations follow it; they do not
-follow each other. PHP is first, TypeScript and Python follow against the same
-conformance tables (fancy-conformance `formula/*`).
+follow each other. PHP came first, TypeScript followed against the same
+conformance tables (fancy-conformance `formula/*`), and Python is still to come.
 
 What is **frozen** in spec version 1, and what Prism's `doMath` builds against:
 
@@ -116,6 +116,13 @@ final readonly class Evaluation implements \JsonSerializable {
 }
 ```
 
+- **TypeScript** has the same classes and names, with three differences. `Engine`
+  takes one plain object, `new Engine({ limits, clock, random, providers, functions })`,
+  in place of `Options`. `check()` and `evaluate()` return the schema-valid
+  plain object itself, so there is no `CheckReport` or `Evaluation` class.
+  `Limits.with()` takes an object. Invalid host policy throws `RangeError`.
+- `ENGINE` names the behaviour, not a package version. Both languages report the
+  same string, because the fingerprint covers it.
 - `toArray()` is plain PHP arrays. `json_encode($report)` / `json_encode($evaluation)`
   is the schema-valid JSON: it writes the `results`, `traces` and `references`
   maps as objects even when empty (trace `none` leaves `traces` empty).
@@ -304,9 +311,10 @@ Sheets stores doubles and displays 15 significant digits.
    semantics.** ROUND, ROUNDUP, ROUNDDOWN, MROUND, TRUNC, TEXT and `&`
    stringification all go through one algorithm:
    - render the double to 15 significant digits with a correctly rounded
-     scientific format (`sprintf('%.14e')` in PHP, `toExponential(14)` in JS,
-     `format(x, '.14e')` in Python — all correctly rounded, so they agree bit for
-     bit);
+     scientific format, an exact tie going to the even digit (`sprintf('%.14e')`
+     in PHP, `format(x, '.14e')` in Python). JavaScript's `toExponential(14)`
+     is NOT the same: it rounds an exact tie up, so 1000000000000.125 ends in 3
+     there and in 2 here. A JavaScript port has to round the exact expansion;
    - round that **decimal string** half away from zero.
 
    **HYPOTHESIS H-05**: Sheets behaves this way, so `ROUND(1.005,2)` is `1.01`

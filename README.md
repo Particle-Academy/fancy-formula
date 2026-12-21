@@ -4,10 +4,15 @@ A deterministic spreadsheet-formula engine with **Google Sheets semantics**.
 Formulas are code; inputs are always values; every output carries a trace of
 what it read and which lookup row it matched.
 
-> **Status: P1 slice 1, released as 0.1.0 on Packagist.**
-> `Engine` evaluates the pricing set (SPEC.md section 15) and passes every
-> Google Sheets golden in its scope (fancy-conformance 0.39.0). The JSON Schemas
-> in `schema/` and the stable codes in `SPEC.md` are frozen at spec version 1.
+One specification, two implementations: PHP (`particle-academy/fancy-formula`)
+and, from 0.2.0, TypeScript (`@particle-academy/fancy-formula`, Node 22 or
+newer). Neither has a runtime dependency. The same request gives the same
+answer, trace and fingerprint in both.
+
+> **Status: P1 slice 1.** `Engine` evaluates the pricing set (SPEC.md section
+> 15) and passes every Google Sheets golden in its scope: 482 of the 687 shared
+> rows, with the other 205 waiting on slice 2 functions. The JSON Schemas in
+> `schema/` and the stable codes in `SPEC.md` are frozen at spec version 1.
 > The earlier 0.0.1 is the `StubEngine` preview only, and computes nothing.
 
 <!-- fancy-agents-note:start -->
@@ -32,6 +37,8 @@ Three outcomes, never collapsed into one another:
 
 ## Shape
 
+PHP:
+
 ```php
 use FancyFormula\{Engine, Options, Limits, FixedClock, Seed, FunctionPolicy};
 
@@ -49,6 +56,22 @@ $result = $engine->evaluate($request);  // Evaluation: results + one trace per o
 $result->toArray();                     // plain PHP arrays
 json_encode($result);                   // schema-valid JSON (empty maps as {})
 Engine::ENGINE;                         // 'fancy-formula 0.1.0'
+```
+
+TypeScript, the same engine on plain objects:
+
+```ts
+import { Engine, FixedClock, FunctionPolicy, Limits, Seed } from "@particle-academy/fancy-formula";
+
+const engine = new Engine({
+  limits: Limits.defaults().with({ wallClockMs: 500 }),
+  clock: new FixedClock("2026-10-27T09:00:00", "Europe/London"),
+  random: Seed.fromString("quote-8812"),
+  functions: FunctionPolicy.all(),
+});
+
+const report = engine.check(request);    // { ok, diagnostics, references, ... }
+const result = engine.evaluate(request); // { ok: true, results, traces, ... } or a refusal
 ```
 
 Exact signatures: SPEC.md section 1.1.
@@ -83,7 +106,7 @@ captured is a hypothesis in `SPEC.md` section 13.
 
 PhpSpreadsheet targets Excel and has no Google Sheets mode, no static check, no
 lookup trace, no function allowlist and no execution budgets, and it would give
-the TypeScript and Python ports nothing to share. The grammar is ours.
+the TypeScript leg nothing to share. The grammar is ours.
 
 ## Licence
 

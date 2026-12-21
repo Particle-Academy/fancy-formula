@@ -1,4 +1,4 @@
-# Contributing to particle-academy/fancy-formula
+# Contributing to fancy-formula
 
 Notes for anyone, human or agent, working ON this package's code. How to USE the
 package is in [AGENTS.md](./AGENTS.md); what it is, is in [README.md](./README.md).
@@ -6,8 +6,8 @@ package is in [AGENTS.md](./AGENTS.md); what it is, is in [README.md](./README.m
 works in this repo.
 
 A deterministic spreadsheet-formula engine with **Google Sheets semantics**:
-one specification, one shared conformance table, PHP first and TypeScript and
-Python later — the fancy-expr layout.
+one specification, one shared conformance table, implemented in PHP and in
+TypeScript — the fancy-expr layout. There is no Python leg yet.
 
 This file describes **this repo's code**. Process rules — publishing, kit
 versioning, backports — live in the envelope's `RULES.md` and are deliberately
@@ -28,6 +28,8 @@ schema/*.schema.json            request, check-report, evaluation, trace: the fr
 php/src/FormulaError.php        the stable codes; thrown only for parse codes
 php/src/StubEngine.php          P0 stand-in: schema-valid, computes nothing
 php/tests/Support/SchemaValidator.php   test-only JSON Schema subset validator
+package.json, src/, tests/      the TypeScript leg (npm `@particle-academy/fancy-formula`)
+scripts/build-ts-reference.php  runs the PHP leg and writes tests/fixtures/php-reference.json
 scripts/capture/cases-v1.php    the capture rows (APPEND ONLY)
 scripts/capture/p1-functions.php        the P1 floor: function -> conformance suite
 scripts/capture/CaptureBuilder.php      rows -> holy-sheet schema + request.json
@@ -38,7 +40,67 @@ capture/v1/                     the workbook to upload, and its request.json
 `composer.json` and `phpunit.xml` sit at the ROOT (fancy-expr's trap: a
 `php/composer.json` is invisible to Packagist). Pest runs from `php/tests`, so
 the test command is `vendor/bin/pest --test-directory=php/tests`; plain
-`vendor/bin/pest` looks for `tests/` and exits on a missing directory.
+`vendor/bin/pest` looks in `tests/`, which holds the TypeScript suite.
+
+## Testing
+
+```bash
+vendor/bin/pest --test-directory=php/tests    # PHP
+npm test                                      # TypeScript
+npm run lint && npm run build                 # typecheck, then dist/
+```
+
+Both legs run the same 687 Google Sheets rows from fancy-conformance: 482 pass
+and 205 are skipped with a reason, decided from the formula text.
+
+## The two legs
+
+**The PHP leg is the reference, and the comparison is a file.**
+`scripts/build-ts-reference.php` runs the PHP engine over thousands of inputs:
+number text, decimal rounding, dates, criteria, number formats, whole requests,
+1500 generated formulas and every conformance row with its full trace. It writes
+the answers to `tests/fixtures/php-reference.json`. `tests/reference.test.ts`
+holds the TypeScript leg to them byte for byte, and
+`php/tests/TsReferenceTest.php` fails when the PHP leg no longer gives them.
+**Change behaviour in PHP first, regenerate, then make `npm test` green.** Never
+edit the fixture by hand or write an expected value from the TypeScript output.
+
+**`Engine::ENGINE` is one string in both legs** and is not the package version.
+It is hashed into the fingerprint, so a different string in one leg makes every
+fingerprint differ. Move both together, when an answer can change.
+
+**Where JavaScript would drift from PHP**, and what the port does:
+
+- `toExponential(14)` rounds an exact tie away from zero; `sprintf('%.14e')`
+  rounds it to even. `src/decimal.ts` expands the double exactly and rounds the
+  way PHP does.
+- Strings are ordered and measured in UTF-8 bytes (`src/bytes.ts`), never UTF-16.
+- Case folding is ASCII only where PHP's `strtoupper` is.
+- PHP's `$` matches before a trailing newline, and the port keeps that for
+  names and addresses because it decides which requests are accepted.
+- JSON for fingerprints is written by `src/json.ts` with PHP's float text and
+  escapes, not by `JSON.stringify`.
+
+**Where the port differs on purpose.** In each the PHP leg stops, throws or
+returns something the specification forbids, and `tests/host.test.ts` pins the
+TypeScript answer:
+
+- a result that overflows to infinity is `#NUM!` (SPEC.md 6.2);
+- a date serial past the calendar is `#NUM!`;
+- a read of rows past 2^63 is bounded by its cell count;
+- a table cannot be laid out past 5,000,000 cells by a large span;
+- wildcards match in linear time and cannot hit a backtracking limit;
+- `NaN` and infinite numbers in a request are refused.
+
+**Known differences that remain:** JavaScript puts integer-like object keys
+first, so diagnostics about digit-named columns can come in another order; the
+two runtimes lower-case 28 recent Unicode code points differently; `^` can
+differ in the last bit (SPEC.md 6.5); `5e3` in a request's `limits` is an integer
+in JavaScript and a float, so ignored, in PHP. `StubEngine` has no TypeScript
+version.
+
+`src/eval/args.ts` exists to keep the function library from importing the
+evaluator at run time; an import back creates a cycle that fails at load.
 
 ## Invariants
 
@@ -87,6 +149,6 @@ fails the build instead of silently renumbering.
 
 PhpSpreadsheet targets Excel, with no Google Sheets mode; it has no static check
 step, no trace of which row matched, no function allowlist with provider
-injection, and no step or array budgets; it gives TypeScript and Python no shared
+injection, and no step or array budgets; it gives the TypeScript leg no shared
 semantics; and its dependency footprint is large for a sandboxed engine. So no
 approval request was filed (plan D14), and the grammar is ours.

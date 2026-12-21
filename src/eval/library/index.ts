@@ -1,0 +1,87 @@
+/** The registry's implementations. `functions.ts` says which names exist; this says what they do. */
+import type { AstNode } from "../../syntax/ast";
+import { ErrorValue, BLANK, type Scalar, type Value } from "../../value/values";
+import { asMatrix, scalarOf, type Arg } from "../args";
+import type { Env, Evaluator } from "../evaluator";
+import * as logical from "./logical";
+import * as lookup from "./lookup";
+import * as math from "./math";
+import * as text from "./text-date";
+
+/** Arguments arrive evaluated; `nodes` are their syntax, for a trace's labels. */
+export type Eager = (e: Evaluator, args: Arg[], nodes: AstNode[]) => Value;
+export type Lazy = (e: Evaluator, args: AstNode[], env: Env) => Value;
+
+export const LAZY_CALLS: Record<string, Lazy> = {
+  IF: logical.fnIf,
+  IFS: logical.fnIfs,
+  SWITCH: logical.fnSwitch,
+  IFERROR: logical.fnIfError(() => true),
+  IFNA: logical.fnIfError((error) => error.code === "#N/A"),
+  CHOOSE: logical.fnChoose,
+};
+
+const probe =
+  (test: (v: Scalar | null) => boolean): Eager =>
+  (_, [v]) =>
+    test(v === null || v === undefined ? null : scalarOf(v));
+
+export const EAGER: Record<string, Eager> = {
+  SUM: math.aggregate("sum"),
+  PRODUCT: math.aggregate("product"),
+  MIN: math.aggregate("min"),
+  MAX: math.aggregate("max"),
+  AVERAGE: math.aggregate("average"),
+  COUNT: math.count,
+  COUNTA: math.countA,
+  SUMPRODUCT: math.sumProduct,
+  SUMIF: math.sumIf("sum"),
+  AVERAGEIF: math.sumIf("average"),
+  COUNTIF: math.countIfs,
+  COUNTIFS: math.countIfs,
+  SUMIFS: math.sumIfs,
+  ROUND: math.rounding("half"),
+  ROUNDUP: math.rounding("up"),
+  ROUNDDOWN: math.rounding("down"),
+  TRUNC: math.rounding("down"),
+  MROUND: math.mround,
+  CEILING: math.ceilingFloor("CEILING"),
+  FLOOR: math.ceilingFloor("FLOOR"),
+  INT: math.int,
+  ABS: math.unary(Math.abs),
+  SQRT: math.unary((x) => (x < 0 ? ErrorValue.num("SQRT of a negative number.") : Math.sqrt(x))),
+  MOD: math.binary(math.mod),
+  POWER: math.binary(math.power),
+  AND: logical.andOr("AND"),
+  OR: logical.andOr("OR"),
+  NOT: logical.not,
+  TRUE: () => true,
+  FALSE: () => false,
+  VLOOKUP: lookup.vlookup(true),
+  HLOOKUP: lookup.vlookup(false),
+  XLOOKUP: lookup.xlookup,
+  INDEX: lookup.index,
+  MATCH: lookup.match,
+  LOOKUP: lookup.lookup,
+  ROWS: (_, [v]) => asMatrix(v).height,
+  COLUMNS: (_, [v]) => asMatrix(v).width,
+  N: logical.n,
+  ISBLANK: (_, [v]) => scalarOf(v) === BLANK,
+  ISERROR: probe((v) => v instanceof ErrorValue),
+  ISNA: probe((v) => v instanceof ErrorValue && v.code === "#N/A"),
+  ISNUMBER: probe((v) => typeof v === "number"),
+  ISTEXT: probe((v) => typeof v === "string"),
+  NA: () => ErrorValue.na("NA() was called."),
+  CONCATENATE: text.concatenate,
+  CONCAT: (e, [a, b], nodes) => text.concatenate(e, [scalarOf(a), scalarOf(b)], nodes),
+  LEN: text.len,
+  TEXT: text.text,
+  DATE: text.date,
+  YEAR: text.datePart(0),
+  MONTH: text.datePart(1),
+  DAY: text.datePart(2),
+  EDATE: text.shiftMonths(false),
+  EOMONTH: text.shiftMonths(true),
+  TODAY: text.clock(Math.floor),
+  NOW: text.clock((serial) => serial),
+};

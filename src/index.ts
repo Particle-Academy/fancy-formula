@@ -1,0 +1,76 @@
+export { Engine } from "./engine";
+export { DEFAULT_MAX_BYTES, DEFAULT_MAX_DEPTH, Formula } from "./formula";
+export {
+  CHECK_ERROR_CODES,
+  FormulaError,
+  LIMIT_CODES,
+  PARSE_CODES,
+  REFUSAL_CODES,
+  WARNING_CODES,
+  type CheckErrorCode,
+  type LimitCode,
+  type ParseCode,
+  type RefusalCode,
+  type WarningCode,
+} from "./errors";
+export { Limits, type LimitName, type LimitValues } from "./limits";
+export {
+  FixedClock,
+  FunctionPolicy,
+  Seed,
+  type Clock,
+  type EngineOptions,
+  type ExternalProvider,
+  type ProviderContext,
+} from "./policy";
+export type { FunctionCategory, FunctionInfo } from "./functions";
+export { PER_INPUT_CAP, REQUEST_CAP, RULE_ORDER, violationRefusal, type Rule } from "./violations";
+export type {
+  ArrayNode,
+  AstNode,
+  BinaryNode,
+  CallNode,
+  InvokeNode,
+  LambdaNode,
+  LetNode,
+  NameNode,
+  RefNode,
+  RefShape,
+} from "./syntax/ast";
+export type { Span } from "./syntax/printer";
+export type {
+  Cell,
+  CheckRefusal,
+  CheckReport,
+  ColumnConstraint,
+  ColumnType,
+  ConstraintRefusal,
+  Diagnostic,
+  ErrorCode,
+  Evaluation,
+  EvaluationSuccess,
+  FormulaReferences,
+  FormulaRequest,
+  InputDeclaration,
+  LimitAbort,
+  NumberFormat,
+  OutputDeclaration,
+  RangeCell,
+  RangeConstraints,
+  RangeInput,
+  RequiredWhen,
+  ScalarCell,
+  ScalarConstraints,
+  ScalarInput,
+  ScalarType,
+  TableInput,
+  Trace,
+  TraceCriteria,
+  TraceExternal,
+  TraceLevel,
+  TraceLookup,
+  TracePosition,
+  TraceRead,
+  TraceStep,
+  Violation,
+} from "./types";
