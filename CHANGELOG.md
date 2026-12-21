@@ -52,6 +52,10 @@ consumer must do.
   `=MROUND(1E+308,1E-10)` answered `1E-10`. Each is now `#NUM!` "The result is
   too large.", as operators and the TypeScript leg already were (SPEC.md 6.2).
   **Output changes** only for results that overflow. Consumer action: none.
+- **PHP: TEXT with a format of more than 53 decimals no longer raises a PHP
+  notice.** `sprintf()` prints at most 53 decimals and said so with an
+  `E_NOTICE`, which a host converting notices to exceptions saw as a crash. The
+  engine now asks for at most 53; the text is unchanged. Consumer action: none.
 
 ## [0.2.0] - 2026-12-21
 

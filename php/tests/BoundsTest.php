@@ -74,6 +74,23 @@ test('rounding that overflows to infinity is #NUM! and the evaluation stays JSON
     'MROUND' => '=MROUND(1E+308,1E-10)',
 ]);
 
+test('TEXT with more than 53 decimals prints 53, without a notice', function () {
+    $notices = [];
+    set_error_handler(static function (int $no, string $message) use (&$notices): bool {
+        $notices[] = $message;
+
+        return true;
+    });
+    try {
+        $value = boundsValue('=TEXT(1.25,"0.'.str_repeat('0', 60).'")');
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($notices)->toBe([])
+        ->and($value)->toBe(s('1.25'.str_repeat('0', 51)));
+});
+
 test('spans that fit still lay out', function () {
     $out = (new Engine)->evaluate(boundsRequest('=COUNTA(t)', ['inputs' => ['t' => ['type' => 'table', 'table' => ['rows' => [
         ['cells' => [['t' => 'number', 'v' => 1, 'rowSpan' => 2, 'colSpan' => 2], ['t' => 'number', 'v' => 2]]],

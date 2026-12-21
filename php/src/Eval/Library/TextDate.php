@@ -121,7 +121,9 @@ trait TextDate
         if (! is_finite($rounded)) {
             return ErrorValue::num('The number is too large to format.');
         }
-        $text = $decimals > 0 ? sprintf('%.'.$decimals.'F', $rounded) : sprintf('%.0F', $rounded);
+        // sprintf() prints at most 53 decimals (and says so in a notice); ask for no more.
+        $shown = min($decimals, 53);
+        $text = $shown > 0 ? sprintf('%.'.$shown.'F', $rounded) : sprintf('%.0F', $rounded);
         [$int, $frac] = array_pad(explode('.', $text, 2), 2, '');
 
         $minInt = substr_count($intPattern, '0');
