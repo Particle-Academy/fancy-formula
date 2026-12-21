@@ -36,10 +36,16 @@ final class Budget
         }
         if ($this->steps >= $this->nextClockCheck) {
             $this->nextClockCheck = $this->steps + 1024;
-            if (hrtime(true) > $this->deadline) {
-                $ms = $this->limits->get('wallClockMs');
-                throw new LimitExceeded('FORMULA_LIMIT_TIME', $ms, "Evaluation exceeded {$ms} ms of wall-clock time.");
-            }
+            $this->checkTime();
+        }
+    }
+
+    /** The clock alone, for work that is not counted in steps (a wildcard match). */
+    public function checkTime(): void
+    {
+        if (hrtime(true) > $this->deadline) {
+            $ms = $this->limits->get('wallClockMs');
+            throw new LimitExceeded('FORMULA_LIMIT_TIME', $ms, "Evaluation exceeded {$ms} ms of wall-clock time.");
         }
     }
 

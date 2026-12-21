@@ -64,15 +64,15 @@ trait Lookup
      * @param  list<mixed>  $vector
      * @return array{0: int, 1: int} [position or -1, probes]
      */
-    private static function linearSearch(array $vector, mixed $key, bool $wildcards, bool $reverse = false): array
+    private function linearSearch(array $vector, mixed $key, bool $wildcards, bool $reverse = false): array
     {
-        $pattern = $wildcards && is_string($key) ? Criteria::wildcard($key) : null;
+        $pattern = $wildcards && is_string($key) ? Criteria::wildcard($key, $this->budget()->checkTime(...)) : null;
         $order = $reverse ? array_reverse(array_keys($vector)) : array_keys($vector);
         $probes = 0;
         foreach ($order as $i) {
             $probes++;
             $v = $vector[$i];
-            if ($pattern !== null ? (is_string($v) && preg_match($pattern, $v) === 1) : Values::same($v, $key)) {
+            if ($pattern !== null ? (is_string($v) && $pattern($v)) : Values::same($v, $key)) {
                 return [$i, $probes];
             }
         }
@@ -192,7 +192,7 @@ trait Lookup
         $keys = $vertical ? self::column($table, 0) : self::row($table, 0);
         $this->budget()->step(count($keys));
         $wildcard = ! $approx && is_string($key) && Criteria::wildcard($key) !== null;
-        [$pos, $probes] = $approx ? self::binarySearch($keys, $key, false) : self::linearSearch($keys, $key, true);
+        [$pos, $probes] = $approx ? self::binarySearch($keys, $key, false) : $this->linearSearch($keys, $key, true);
         $sorted = self::inOrder($keys, $key, $table->header, false);
         $this->unsorted($sorted, $approx);
 
@@ -262,7 +262,7 @@ trait Lookup
         $this->budget()->step($length);
 
         $reverse = $searchMode === -1;
-        [$pos, $probes] = self::linearSearch($vector, $key, $matchMode === 2, $reverse);
+        [$pos, $probes] = $this->linearSearch($vector, $key, $matchMode === 2, $reverse);
         if ($pos < 0 && ($matchMode === -1 || $matchMode === 1)) {
             [$pos, $probes] = self::nearest($vector, $key, $matchMode, $reverse);
         }
@@ -433,7 +433,7 @@ trait Lookup
         $this->budget()->step(count($vector));
         $type = $type > 0 ? 1 : ($type < 0 ? -1 : 0);
         $binary = $type !== 0;
-        [$pos, $probes] = $binary ? self::binarySearch($vector, $key, $type === -1) : self::linearSearch($vector, $key, true);
+        [$pos, $probes] = $binary ? self::binarySearch($vector, $key, $type === -1) : $this->linearSearch($vector, $key, true);
         $sorted = self::inOrder($vector, $key, $m->header, $type === -1);
         $this->unsorted($sorted, $binary);
 

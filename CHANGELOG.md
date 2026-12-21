@@ -63,6 +63,18 @@ consumer must do.
   notice.** `sprintf()` prints at most 53 decimals and said so with an
   `E_NOTICE`, which a host converting notices to exceptions saw as a crash. The
   engine now asks for at most 53; the text is unchanged. Consumer action: none.
+- **PHP: wildcards match in linear time, and a long text can no longer turn a
+  match into "no match".** COUNTIF, COUNTIFS, SUMIF, SUMIFS, AVERAGEIF(S),
+  MATCH, VLOOKUP, HLOOKUP and XLOOKUP matched `* ? ~` with a PCRE regex. On long
+  text PCRE gives up at its backtrack limit, and `preg_match()`'s `false` read as
+  "no match": `=COUNTIF(t,"*a*a*a*a*a*a*a*a*a*a*a*a*b*")` answered 0 for a text
+  that matches, and a lookup answered `#N/A`. The PHP leg now uses the TypeScript
+  leg's two-pointer matcher (same `~` escapes, same case folding, `?` is one code
+  point, `*` any run, the same final-newline rule), and its work is checked
+  against `wallClockMs`. Every answer in the reference corpus is unchanged.
+  **Output changes** only where PCRE used to give up; those now get the right
+  answer, or a `FORMULA_LIMIT_TIME` abort for work past the clock. Consumer
+  action: none.
 
 ## [0.2.0] - 2026-12-21
 

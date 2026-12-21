@@ -85,15 +85,15 @@ fingerprint differ. Move both together, when an answer can change.
 returns something the specification forbids, and `tests/host.test.ts` pins the
 TypeScript answer:
 
-- wildcards match in linear time and cannot hit a backtracking limit (PHP's
-  PCRE gives up on long text, and its failure reads as "no match");
 - `NaN` and infinite numbers in a request are refused.
 
 These used to differ too and now answer the same in both legs, pinned on the PHP
 side by `php/tests/BoundsTest.php`: a result that overflows to infinity is
 `#NUM!` (SPEC.md 6.2); a date serial past the calendar is `#NUM!`; a read of rows
 past 2^63 is bounded by its cell count; a table cannot be laid out past 5,000,000
-cells by a large span.
+cells by a large span; wildcards match in linear time with one two-pointer
+algorithm (`Criteria::wildcard()` and `src/eval/criteria.ts`), so neither leg
+can hit a backtracking limit. Change one, change the other.
 
 **Known differences that remain:** JavaScript puts integer-like object keys
 first, so diagnostics about digit-named columns can come in another order; the

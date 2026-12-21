@@ -223,7 +223,7 @@ trait Math
     private function sumIf(array $a, array $nodes, string $kind): float|ErrorValue
     {
         $range = $this->asMatrix($a[0]);
-        $criteria = Criteria::from($this->scalar($a[1] ?? Blank::get()));
+        $criteria = Criteria::from($this->scalar($a[1] ?? Blank::get()), $this->budget()->checkTime(...));
         if ($criteria instanceof ErrorValue) {
             return $criteria;
         }
@@ -270,7 +270,7 @@ trait Math
                 return ErrorValue::value('Every criteria range must be the same size.');
             }
             $shape ??= $range;
-            $criteria = Criteria::from($this->scalar($pairs[$k + 1] ?? Blank::get()));
+            $criteria = Criteria::from($this->scalar($pairs[$k + 1] ?? Blank::get()), $this->budget()->checkTime(...));
             if ($criteria instanceof ErrorValue) {
                 return $criteria;
             }

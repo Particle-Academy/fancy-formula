@@ -183,7 +183,7 @@ describe("hostile requests", () => {
 
 /**
  * Each of these stopped, looped or threw in the PHP leg at 0.1.0. Since then the
- * PHP leg answers the same (php/tests/BoundsTest.php), except the wildcard.
+ * PHP leg answers the same (php/tests/BoundsTest.php).
  */
 describe("work is bounded where the reference is not", () => {
   it("a row past every integer is one empty cell", () => {

@@ -99,3 +99,57 @@ test('spans that fit still lay out', function () {
 
     expect($out['results']['x']['value'])->toBe(n(3));
 });
+
+/** A text a backtracking regex cannot match `*a*a*...*b*` over, and the true answers for it. */
+function hostileWildcard(): array
+{
+    return [str_repeat('*a', 12).'*b*', str_repeat('a', 3000).'b'.str_repeat('a', 3000)];
+}
+
+test('a wildcard matches in linear time, where a regex gives up', function (string $formula, array $expected) {
+    [, $text] = hostileWildcard();
+    $inputs = ['inputs' => ['t' => ['type' => 'range', 'rows' => [[$text]]]]];
+
+    expect(boundsValue($formula, $inputs))->toBe($expected);
+})->with([
+    'COUNTIF' => ['=COUNTIF(t,"'.hostileWildcard()[0].'")', n(1)],
+    'COUNTIFS' => ['=COUNTIFS(t,"'.hostileWildcard()[0].'")', n(1)],
+    'COUNTIF <>' => ['=COUNTIF(t,"<>'.hostileWildcard()[0].'")', n(0)],
+    'SUMIF over text' => ['=SUMIF(t,"'.hostileWildcard()[0].'")', n(0)],
+    'MATCH' => ['=MATCH("'.hostileWildcard()[0].'",t,0)', n(1)],
+    'XLOOKUP' => ['=XLOOKUP("'.hostileWildcard()[0].'",t,t,"none",2)', s(hostileWildcard()[1])],
+]);
+
+test('a wildcard still matches as before: escapes, ?, *, case and a final newline', function (string $criteria, string $text, bool $matches) {
+    $inputs = ['inputs' => ['t' => ['type' => 'range', 'rows' => [[$text]]]]];
+
+    expect(boundsValue('=COUNTIF(t,"'.$criteria.'")', $inputs))->toBe(n($matches ? 1 : 0));
+})->with([
+    'star' => ['a*c', 'abbbc', true],
+    'star empty' => ['a*c', 'ac', true],
+    'question' => ['a?c', 'abc', true],
+    'question needs one' => ['a?c', 'ac', false],
+    'escaped star' => ['*a~*c', 'xa*c', true],
+    'escaped star is literal' => ['*a~*c', 'xabc', false],
+    'escaped question' => ['*a~?', 'xa?', true],
+    'escaped question is literal' => ['*a~?', 'xab', false],
+    'escaped tilde' => ['*a~~', 'xa~', true],
+    'lone tilde' => ['~x*', '~xyz', true],
+    'ascii case' => ['AB*', 'abz', true],
+    'unicode case' => ['É*', 'éa', true],
+    'kelvin sign folds' => ['K*', "\u{212A}x", true],
+    'a code point, not a byte' => ['?', 'é', true],
+    'anchored' => ['b*', 'ab', false],
+    'final newline' => ['a*b', "ab\n", true],
+]);
+
+test('wildcard work counts against the clock', function () {
+    $text = str_repeat('a', 40000);
+    $inputs = ['t' => ['type' => 'range', 'rows' => [[$text], [$text.'b']]]];
+    $out = (new Engine)->evaluate(boundsRequest('=COUNTIF(t,"*'.str_repeat('a', 7000).'?b?")', [
+        'inputs' => $inputs,
+        'limits' => ['wallClockMs' => 5],
+    ]))->toArray();
+
+    expect($out)->toMatchArray(['ok' => false, 'code' => 'FORMULA_LIMIT_TIME', 'limit' => 5, 'at' => 'x']);
+});
