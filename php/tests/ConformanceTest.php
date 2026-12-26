@@ -72,6 +72,25 @@ it('runs at least 482 slice-1 golden rows in all, and every row is accounted for
         ->and($passed)->toBeGreaterThanOrEqual(482);
 });
 
+it('declares every row it skips in conformance-gaps.json, and no other', function (): void {
+    $skipped = [];
+    foreach (Goldens::SUITES as $suite) {
+        $captures = array_column(Goldens::suite($suite)['skipped'], 'id');
+        $rows = array_filter(Conformance::cases($suite), static fn (array $row): bool => in_array($row['tags'][0], $captures, true));
+        $ids = array_column($rows, 'id');
+        sort($ids, SORT_STRING);
+        if ($ids !== []) {
+            $skipped[$suite] = $ids;
+        }
+    }
+    $declared = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/tests/conformance-gaps.json'), true, flags: JSON_THROW_ON_ERROR);
+    ksort($skipped);
+    ksort($declared['gaps']);
+
+    expect($declared['fixtures'])->toBe(FORMULA_SUITE_VERSION)
+        ->and($declared['gaps'])->toBe($skipped);
+});
+
 it('names only export-precision rows that exist, and nothing else', function (): void {
     $ids = [];
     foreach (Goldens::SUITES as $suite) {

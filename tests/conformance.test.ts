@@ -10,6 +10,7 @@ import COMPOSER from "../composer.json" with { type: "json" };
 import PACKAGE from "../package.json" with { type: "json" };
 import { canonicalJson } from "../src/json";
 import { sha256 } from "../src/sha256";
+import GAPS from "./conformance-gaps.json" with { type: "json" };
 import { captureId, EXPORT_PRECISION, requestOf, rowsOf, runSuite, SUITES } from "./support/goldens";
 import { engineFor, REFERENCE } from "./support/reference";
 
@@ -53,6 +54,15 @@ describe("Google Sheets goldens", () => {
       passed: 482,
       skipped: 205,
     });
+  });
+
+  it("declares every row it skips in conformance-gaps.json, and no other", () => {
+    const skipped: Record<string, string[]> = {};
+    for (const [suite, r] of results) {
+      const ids = new Set(r.skipped.map(({ id }) => id));
+      if (ids.size > 0) skipped[suite] = rowsOf(suite).filter((row) => ids.has(captureId(row))).map(({ id }) => id).sort();
+    }
+    expect(GAPS).toEqual({ fixtures: PINNED, gaps: skipped });
   });
 
   it("names only export-precision rows that exist", () => {
