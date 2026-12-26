@@ -9,9 +9,9 @@ namespace FancyFormula;
  * name. Dispatch is a `match` over these literal names in the evaluator: a
  * user string is compared against them and never selects a host method.
  *
- * Slice 1 of P1 is the pricing set below. Every other P1 function is in
- * LATER and reports FORMULA_UNKNOWN_FUNCTION at check(), with a message that
- * says it arrives in a later slice, rather than crashing or guessing.
+ * The registry covers the shared pricing and scalar conformance suites.
+ * LATER names functions outside this implementation; check() refuses them
+ * with FORMULA_UNKNOWN_FUNCTION rather than guessing.
  */
 final class Functions
 {
@@ -31,14 +31,6 @@ final class Functions
         'UMINUS' => ['math', 1, 1, false, null],
         'UPLUS' => ['math', 1, 1, false, null],
         'UNARY_PERCENT' => ['math', 1, 1, false, null],
-        'EQ' => ['logical', 2, 2, false, null],
-        'NE' => ['logical', 2, 2, false, null],
-        'GT' => ['logical', 2, 2, false, null],
-        'GTE' => ['logical', 2, 2, false, null],
-        'LT' => ['logical', 2, 2, false, null],
-        'LTE' => ['logical', 2, 2, false, null],
-        'ISBETWEEN' => ['logical', 3, 5, false, null],
-        'HYPERLINK' => ['text', 1, 2, false, null],
         'SUM' => ['math', 1, null, false, null],
         'SUMIF' => ['math', 2, 3, false, null],
         'SUMIFS' => ['math', 3, null, false, 'odd'],
@@ -77,6 +69,13 @@ final class Functions
         'LARGE' => ['statistical', 2, 2, false, null],
         'SMALL' => ['statistical', 2, 2, false, null],
         // Logical (LET is a syntax node, listed for the inventory)
+        'EQ' => ['logical', 2, 2, false, null],
+        'NE' => ['logical', 2, 2, false, null],
+        'GT' => ['logical', 2, 2, false, null],
+        'GTE' => ['logical', 2, 2, false, null],
+        'LT' => ['logical', 2, 2, false, null],
+        'LTE' => ['logical', 2, 2, false, null],
+        'ISBETWEEN' => ['logical', 3, 5, false, null],
         'IF' => ['logical', 2, 3, true, null],
         'IFS' => ['logical', 2, null, true, 'even'],
         'SWITCH' => ['logical', 3, null, true, null],
@@ -112,6 +111,7 @@ final class Functions
         'ISTEXT' => ['info', 1, 1, false, null],
         'NA' => ['info', 0, 0, false, null],
         // Text
+        'HYPERLINK' => ['text', 1, 2, false, null],
         'CONCATENATE' => ['text', 1, null, false, null],
         'CONCAT' => ['text', 2, 2, false, null],
         'LEN' => ['text', 1, 1, false, null],
@@ -134,6 +134,12 @@ final class Functions
         'DOLLAR' => ['text', 1, 2, false, null],
         'TEXT' => ['text', 2, 2, false, null],
         // Date
+        'DAYS' => ['date', 2, 2, false, null],
+        'DATEDIF' => ['date', 3, 3, false, null],
+        'DATEVALUE' => ['date', 1, 1, false, null],
+        'WEEKDAY' => ['date', 1, 2, false, null],
+        'NETWORKDAYS' => ['date', 2, 3, false, null],
+        'WORKDAY' => ['date', 2, 3, false, null],
         'DATE' => ['date', 3, 3, false, null],
         'YEAR' => ['date', 1, 1, false, null],
         'MONTH' => ['date', 1, 1, false, null],
@@ -172,7 +178,6 @@ final class Functions
      * slice. check() says so instead of calling them unknown-and-made-up.
      */
     public const array LATER = [
-        'DAYS', 'DATEDIF', 'DATEVALUE', 'WEEKDAY', 'NETWORKDAYS', 'WORKDAY',
         'RAND', 'RANDBETWEEN', 'LAMBDA',
     ];
 

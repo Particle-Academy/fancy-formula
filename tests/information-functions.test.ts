@@ -12,6 +12,14 @@ describe("captured information functions without skips", () => {
   });
 });
 
+it("parentheses do not change the type of a one-cell array literal", () => {
+  const out = new Engine().evaluate({ version: 1, formulas: { direct: '=TYPE({1})', wrapped: '=TYPE(({1}))' } });
+  expect(out.ok).toBe(true);
+  if (!out.ok) return;
+  expect(out.results.direct.value).toEqual({ t: 'number', v: 64 });
+  expect(out.results.wrapped.value).toEqual(out.results.direct.value);
+});
+
 it.each(['=TYPE({1,2,3})', '=TYPE(SUMPRODUCT({1;2}*{1,2}))', '=TYPE(SUMPRODUCT(-S!A1:A3))'])("enforces the array budget before allocating an intermediate: %s", (formula) => {
   const out = new Engine({ limits: Limits.defaults().with({ maxArrayCells: 2 }) })
     .evaluate({ version: 1, formulas: { x: formula }, inputs: { 'S!A1:A3': { type: 'range', rows: [[1], [2], [3]] } } });

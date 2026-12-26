@@ -1,35 +1,4 @@
 {
   "fixtures": "0.71.0",
-  "gaps": {
-    "formula/dates": [
-      "0021-d",
-      "0022-d"
-    ],
-    "formula/eval-date": [
-      "0401-e-days",
-      "0402-e-days",
-      "0403-e-days",
-      "0404-e-datedif",
-      "0405-e-datedif",
-      "0406-e-datedif",
-      "0407-e-datedif",
-      "0408-e-datedif",
-      "0409-e-datedif",
-      "0410-e-datedif",
-      "0411-e-datevalue",
-      "0412-e-datevalue",
-      "0413-e-datevalue",
-      "0414-e-datevalue",
-      "0415-e-weekday",
-      "0416-e-weekday",
-      "0417-e-weekday",
-      "0418-e-weekday",
-      "0419-e-networkdays",
-      "0420-e-networkdays",
-      "0421-e-networkdays",
-      "0422-e-workday",
-      "0423-e-workday",
-      "0424-e-workday"
-    ]
-  }
+  "gaps": {}
 }

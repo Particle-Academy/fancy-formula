@@ -9,9 +9,9 @@ and, from 0.2.0, TypeScript (`@particle-academy/fancy-formula`, Node 22 or
 newer). Neither has a runtime dependency. The same request gives the same
 answer, trace and fingerprint in both.
 
-> **Status: P1 slice 1.** `Engine` evaluates the pricing set (SPEC.md section
-> 15) and passes every Google Sheets golden in its scope: 482 of the 687 shared
-> rows, with the other 205 waiting on slice 2 functions. The JSON Schemas in
+> **Status: P1 slice 2.** Both implementations pass all 687 shared Google
+> Sheets rows with no skips, including the pricing set, text, information,
+> operator, statistical and calendar functions. The JSON Schemas in
 > `schema/` and the stable codes in `SPEC.md` are frozen at spec version 1.
 > The earlier 0.0.1 is the `StubEngine` preview only, and computes nothing.
 
@@ -55,7 +55,7 @@ $report = $engine->check($request);     // CheckReport: static analysis, no valu
 $result = $engine->evaluate($request);  // Evaluation: results + one trace per output
 $result->toArray();                     // plain PHP arrays
 json_encode($result);                   // schema-valid JSON (empty maps as {})
-Engine::ENGINE;                         // 'fancy-formula 0.1.0'
+Engine::ENGINE;                         // 'fancy-formula 0.2.0'
 ```
 
 TypeScript, the same engine on plain objects:

@@ -356,13 +356,16 @@ significant digits through a row `tolerance` and the manifest says so.
 - **HYPOTHESIS H-06** (inferred, not documented): Sheets has **no 1900
   leap-year bug**. Serial 60 is 1900-02-28 and serial 61 is 1900-03-01. Excel's
   serial 60 is the fictitious 1900-02-29; the two agree from 61 on.
-- **HYPOTHESIS H-07**: negative serials. **H-26**: two-digit years in date text.
+- **HYPOTHESIS H-07**: negative serials. The captured DATEVALUE two-digit
+  years use a 1930–2029 window (H-26, D-0021 and D-0022).
 - Calendar arithmetic uses integer days-to-civil algorithms (Hinnant), identical
   in every language. No runtime date library and no time zone database are
   involved.
 - Worked check: 2026-10-27 is serial **46322** (D-0014).
-- Known LibreOffice divergence, for the divergence ledger: LibreOffice reads
-  two-digit years through a 1930-2029 window.
+- DATEVALUE accepts ISO year-month-day, US month/day/year and English month
+  names, without a runtime locale or date parser. Invalid calendar dates are
+  `#VALUE!`. Working calendars omit Saturday/Sunday and de-duplicate holidays;
+  scans spend the configured step and wall-clock budgets.
 
 ---
 
@@ -833,7 +836,7 @@ to the same ids.
 | H-23 | REFUTED IN PART. Fractions use the 15-digit general form (1/3 -> 0.333333333333333), but numbers from 1E+15 stay in full decimal notation with every digit past the 15th truncated to 0: 123456789012345678 is "123456789012345000", 1E+20 is "100000000000000000000". | C-0015, C-0019, C-0020, C-0021, F-0017, F-0018, F-0020, E-0302 |
 | H-24 | CONFIRMED, wider than guessed: "1,000", "$5", "(5)", "1e3" and " 2 " all coerce, and empty text "" is 0 in arithmetic. VALUE (E-0362) is slice 2. | P-0015, C-0001, C-0002, C-0003, C-0004, C-0008, C-0009, C-0010, C-0011, C-0012, C-0013, C-0014, S-0008, E-0362 |
 | H-25 | REFUTED. An open range spans the GRID: ROWS(B:B) is 1000. The engine sizes open ranges as a new sheet's 1000 x 26 grid, grown to the bound cells. | P-0027, L-0016, L-0017 |
-| H-26 | OPEN. Its rows use DATEVALUE, which is slice 2. | D-0021, D-0022 |
+| H-26 | CONFIRMED. DATEVALUE maps two-digit years to 1930–2029. | D-0021, D-0022 |
 | H-27 | CONFIRMED. INDEX(r,,c) is the whole column; MOIC's XLOOKUP form works. | E-0237, A-0003, A-0017, A-0022, A-0033, A-0038 |
 | H-28 | CONFIRMED. "=SUM(A1)" means the text SUM(A1); "==1+1" matches the text =1+1. | S-0011, S-0012, S-0013, S-0014 |
 | H-29 | CONFIRMED. MOD takes the sign of the divisor. | E-0109, E-0110 |

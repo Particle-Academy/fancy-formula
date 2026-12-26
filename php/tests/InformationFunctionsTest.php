@@ -14,6 +14,14 @@ foreach (Conformance::cases('formula/eval-info') as $row) {
 }
 dataset('information captures', $informationRows);
 
+test('parentheses do not change the type of a one-cell array literal', function (): void {
+    $out = (new Engine)->evaluate(['version' => 1, 'formulas' => [
+        'direct' => '=TYPE({1})', 'wrapped' => '=TYPE(({1}))',
+    ]])->toArray();
+    expect($out['ok'])->toBeTrue()->and($out['results']['direct']['value'])->toBe(n(64))
+        ->and($out['results']['wrapped']['value'])->toBe($out['results']['direct']['value']);
+});
+
 test('information functions match every captured answer without a skip', function (array $row): void {
     $actual = Goldens::run($row);
     expect(Conformance::equals($actual, $row['expected'], $row['tolerance'] ?? null))

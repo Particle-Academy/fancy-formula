@@ -31,6 +31,7 @@ use FancyFormula\WholePower;
  */
 final class Evaluator
 {
+    use Library\Calendar;
     use Library\Information;
     use Library\Logical;
     use Library\Lookup;
@@ -476,6 +477,12 @@ final class Evaluator
     private function eager(string $name, array $a, array $nodes): mixed
     {
         return match ($name) {
+            'DAYS' => $this->days($a),
+            'DATEDIF' => $this->dateDif($a),
+            'DATEVALUE' => $this->dateValue($a),
+            'WEEKDAY' => $this->weekday($a),
+            'NETWORKDAYS' => $this->networkDays($a),
+            'WORKDAY' => $this->workday($a),
             'ADD' => $this->binary('+', $this->scalar($a[0]), $this->scalar($a[1])),
             'MINUS' => $this->binary('-', $this->scalar($a[0]), $this->scalar($a[1])),
             'MULTIPLY' => $this->binary('*', $this->scalar($a[0]), $this->scalar($a[1])),

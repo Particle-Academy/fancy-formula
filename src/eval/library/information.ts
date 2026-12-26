@@ -10,7 +10,9 @@ const ERROR_TYPES = new Map<string, number>([
 ]);
 
 export const typeOf: Eager = (_, [arg], nodes) => {
-  if (arg instanceof Matrix && (arg.height > 1 || arg.width > 1 || nodes[0].type === "array")) return 64;
+  let node = nodes[0];
+  while (node.type === "paren") node = node.expr;
+  if (arg instanceof Matrix && (arg.height > 1 || arg.width > 1 || node.type === "array")) return 64;
   const value = scalarOf(arg);
   if (value instanceof ErrorValue) return 16;
   if (typeof value === "string") return 2;

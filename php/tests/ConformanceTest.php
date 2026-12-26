@@ -9,8 +9,8 @@ use ParticleAcademy\Conformance\Conformance;
  * The Google Sheets goldens: fancy-conformance's `formula/*` suites, captured
  * from Google Sheets (the only golden source, D3) and run against the engine.
  *
- * A row is skipped ONLY when it needs a function or a TEXT format code outside
- * slice 1, decided statically from the formula, with a reason naming slice 2.
+ * Any unsupported function is identified statically from the formula, never
+ * from an evaluation failure. The current suite requires zero skipped rows.
  * Every skip is printed by id. Rows in Goldens::EXPORT_PRECISION are run and
  * asserted at the precision the export really kept.
  *
@@ -49,7 +49,7 @@ it('matches the Google Sheets goldens in', function (string $suite): void {
         echo "  skip {$skip['id']}: {$skip['reason']}\n";
     }
     foreach ($r['skipped'] as $skip) {
-        expect($skip['reason'])->toStartWith('slice 2: ');
+        expect($skip['reason'])->toStartWith('not implemented: ');
     }
 
     expect($r['failed'])->toBe([], "{$suite} disagrees with Google Sheets on: ".implode(', ', array_column($r['failed'], 'id')));
@@ -57,7 +57,7 @@ it('matches the Google Sheets goldens in', function (string $suite): void {
     expect($r['passed'])->toBeGreaterThan(0);
 })->with(Goldens::SUITES);
 
-it('runs at least 482 slice-1 golden rows in all, and every row is accounted for', function (): void {
+it('runs all 687 captured rows with zero gaps', function (): void {
     $passed = 0;
     $skipped = 0;
     $rows = 0;
@@ -69,7 +69,8 @@ it('runs at least 482 slice-1 golden rows in all, and every row is accounted for
     }
     expect($rows)->toBe(687)
         ->and($passed + $skipped)->toBe($rows)
-        ->and($passed)->toBeGreaterThanOrEqual(482);
+        ->and($passed)->toBe($rows)
+        ->and($skipped)->toBe(0);
 });
 
 it('declares every row it skips in conformance-gaps.json, and no other', function (): void {

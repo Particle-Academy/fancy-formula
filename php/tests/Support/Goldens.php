@@ -14,10 +14,10 @@ use ParticleAcademy\Conformance\Conformance;
  * Runs fancy-conformance's Google Sheets goldens (`formula/*`) against the
  * engine.
  *
- * A row is SKIPPED only when it needs something outside slice 1, decided
+ * A row is SKIPPED only when it needs an unimplemented function, decided
  * STATICALLY from the formula text and never from what the engine returned:
  * a skip read off the engine's own output would hide exactly the bugs the
- * goldens exist to find. Every skip carries a reason that names slice 2.
+ * goldens exist to find. The current conformance gate requires zero skips.
  */
 final class Goldens
 {
@@ -54,7 +54,7 @@ final class Goldens
         return (float) $e['v'] === 0.0 && abs((float) $a['v']) < 1e-15;
     }
 
-    /** Why a row is outside slice 1, or null when slice 1 must pass it. */
+    /** A statically identified unsupported function, or null when this row must pass. */
     public static function skipReason(array $case): ?string
     {
         $source = (string) ($case['input']['formulas']['result'] ?? '');
@@ -68,7 +68,7 @@ final class Goldens
             static fn (string $fn): bool => ! Functions::known($fn),
         ));
         if ($later !== []) {
-            return 'slice 2: '.implode(', ', $later).' not in slice 1';
+            return 'not implemented: '.implode(', ', $later);
         }
 
         return null;

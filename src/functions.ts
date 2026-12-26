@@ -2,9 +2,9 @@
  * The CLOSED function registry (SPEC.md section 11.1), keyed by upper-case
  * name. A user string is looked up here and never selects a host method.
  *
- * Slice 1 of P1 is the pricing set. Every other P1 function is in LATER and
- * reports FORMULA_UNKNOWN_FUNCTION at `check()`, with a message that says it
- * arrives in a later slice.
+ * The registry covers the shared pricing and scalar conformance suites.
+ * LATER names functions outside this implementation; `check()` refuses them
+ * with FORMULA_UNKNOWN_FUNCTION rather than guessing.
  */
 export type FunctionCategory = "math" | "statistical" | "logical" | "lookup" | "info" | "text" | "date";
 
@@ -139,6 +139,8 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["TEXT", 2, 2],
   ],
   date: [
+    ["DAYS", 2, 2], ["DATEDIF", 3, 3], ["DATEVALUE", 1, 1], ["WEEKDAY", 1, 2],
+    ["NETWORKDAYS", 2, 3], ["WORKDAY", 2, 3],
     ["DATE", 3, 3],
     ["YEAR", 1, 1],
     ["MONTH", 1, 1],
@@ -187,8 +189,7 @@ export const DYNAMIC = set("INDIRECT OFFSET");
 
 /** The rest of P1: known names that arrive in a later slice. */
 export const LATER = set(
-  "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
-    "RAND RANDBETWEEN LAMBDA",
+  "RAND RANDBETWEEN LAMBDA",
 );
 
 /** The inventory (SPEC.md section 1, `Engine.functions()`), sorted by name. */

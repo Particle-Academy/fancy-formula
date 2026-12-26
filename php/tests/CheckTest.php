@@ -99,11 +99,11 @@ test('warnings never stop a run: coerces, percent, currency, unsorted', function
 });
 
 test('every later-slice P1 function is FORMULA_UNKNOWN_FUNCTION, never a crash', function () {
-    foreach (Functions::LATER as $name) {
-        if (in_array($name, Functions::SEED, true) || $name === 'LAMBDA') {
-            continue;
-        }
-        $out = (new Engine)->evaluate(['version' => 1, 'formulas' => ['x' => "={$name}(1)"]])->toArray();
+    $remaining = array_values(array_filter(Functions::LATER, static fn (string $name): bool => $name !== 'LAMBDA'));
+    expect($remaining)->not->toBeEmpty();
+    $engine = new Engine(new Options(random: Seed::fromString('unimplemented-function-control')));
+    foreach ($remaining as $name) {
+        $out = $engine->evaluate(['version' => 1, 'formulas' => ['x' => "={$name}(1)"]])->toArray();
         expect($out['code'])->toBe('FORMULA_CHECK_FAILED')
             ->and(array_column($out['diagnostics'], 'code'))->toContain('FORMULA_UNKNOWN_FUNCTION');
     }

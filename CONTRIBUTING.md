@@ -50,8 +50,9 @@ npm test                                      # TypeScript
 npm run lint && npm run build                 # typecheck, then dist/
 ```
 
-Both legs run the same 687 Google Sheets rows from fancy-conformance: 661 pass
-and 26 are skipped with a reason, decided from the formula text.
+Both legs run the same 687 Google Sheets rows from fancy-conformance: 687 pass
+with zero skips. tests/conformance-gaps.json is empty and the suites assert
+that no captured row is left unimplemented.
 
 ## The two legs
 
@@ -74,7 +75,9 @@ fingerprint differ. Move both together, when an answer can change.
 - `toExponential(14)` rounds an exact tie away from zero; `sprintf('%.14e')`
   rounds it to even. `src/decimal.ts` expands the double exactly and rounds the
   way PHP does.
-- Strings are ordered and measured in UTF-8 bytes (`src/bytes.ts`), never UTF-16.
+- Canonical ordering and syntax offsets use UTF-8 bytes (`src/bytes.ts`).
+  Spreadsheet text lengths and slices use UTF-16 units, including the captured
+  replacement of a sliced surrogate half with `?`.
 - Case folding is ASCII only where PHP's `strtoupper` is.
 - PHP's `$` matches before a trailing newline, and the port keeps that for
   names and addresses because it decides which requests are accepted.

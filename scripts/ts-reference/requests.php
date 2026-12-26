@@ -27,6 +27,7 @@ $cases['a real pricing request'] = [
 ];
 
 $cases += [
+    'TYPE parentheses are transparent' => $f(['a' => '=TYPE({1})', 'b' => '=TYPE(({1}))'], [], ['trace' => 'full']),
     // ------------------------------------------------------------- outcomes
     'no formulas' => ['request' => ['version' => 1]],
     'empty formulas' => ['request' => ['version' => 1, 'formulas' => new stdClass]],
@@ -138,6 +139,12 @@ $cases += [
 ];
 
 $cases += [
+    'calendar parsing and invalid dates' => $f(['a' => '=DATEVALUE("1/1/29")', 'b' => '=DATEVALUE("1/1/30")', 'c' => '=DATEVALUE("Oct 27, 2026")', 'd' => '=DATEVALUE("2025-02-29")', 'e' => '=DATEVALUE("=1+1")', 'f' => '=WEEKDAY(46322,10)', 'g' => '=DATEDIF(1,2,"bad")', 'h' => '=DAYS("2026-01-02","2026-01-01")'], [], ['trace' => 'full']),
+    'working calendars and duplicate holidays' => $f(['a' => '=NETWORKDAYS(DATE(2026,10,9),DATE(2026,10,12),{46307,46307,46305})', 'b' => '=WORKDAY(DATE(2026,10,9),1,{46307,46307,46305})', 'c' => '=WORKDAY(DATE(2026,10,10),0)', 'd' => '=NETWORKDAYS(1,5,{#N/A})'], [], ['trace' => 'full']),
+    'prospective NETWORKDAYS work' => $with(['limits' => ['maxSteps' => 50]], $f('=NETWORKDAYS(1,1E12)', [], ['trace' => 'full'])),
+    'prospective WORKDAY work' => $with(['limits' => ['maxSteps' => 50]], $f('=WORKDAY(46322,1E12)', [], ['trace' => 'full'])),
+    'WORKDAY minimum and per-calendar-day work' => $with(['limits' => ['maxSteps' => 5]], $f('=WORKDAY(46322,1)', [], ['trace' => 'full'])),
+    'holiday traversal work' => $with(['limits' => ['maxSteps' => 10]], $f('=WORKDAY(46322,1,holidays)', ['holidays' => ['type' => 'range', 'rows' => array_fill(0, 20, [46307])]], ['trace' => 'full'])),
     'named operators and error order' => $f(['a' => '=DIVIDE(1,3)', 'b' => '=ADD(NA(),1/0)', 'c' => '=EQ(NA(),1)', 'd' => '=UPLUS("abc")', 'e' => '=UPLUS(TRUE)', 'f' => '=UMINUS("3")', 'g' => '=UNARY_PERCENT("50")', 'h' => '=ISBETWEEN(5,1,10,NA())'], [], ['trace' => 'full']),
     'HYPERLINK only returns label data' => $f(['a' => '=HYPERLINK("javascript:throw 1","=1+1")', 'b' => '=HYPERLINK("https://example.com/no-request")', 'c' => '=HYPERLINK(NA(),"label")'], [], ['trace' => 'full']),
     'HYPERLINK text budget' => $with(['limits' => ['maxTextLength' => 4]], $f('=HYPERLINK("https://example.com","label")', [], ['trace' => 'full'])),

@@ -17,6 +17,9 @@ trait Information
 
     private function informationType(mixed $value, array $node): float
     {
+        while ($node['type'] === 'paren') {
+            $node = $node['expr'];
+        }
         if ($value instanceof Matrix && ($value->height() > 1 || $value->width() > 1 || $node['type'] === 'array')) {
             return 64.0;
         }

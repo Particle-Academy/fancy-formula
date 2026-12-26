@@ -14,6 +14,11 @@ consumer must do.
 
 ### Added
 
+- Both languages implement DAYS, DATEDIF, DATEVALUE, WEEKDAY, NETWORKDAYS
+  and WORKDAY. Date text uses explicit calendar formats and the captured
+  1930–2029 two-digit year window; working-day and holiday traversal obey the
+  configured host work budgets.
+
 - Named arithmetic, comparison and interval operators share the expression
   operators' coercions and error order. HYPERLINK is pure label text: it never
   fetches a URL or creates an active link, and its output obeys the text budget.
@@ -47,9 +52,9 @@ consumer must do.
   answers and fingerprints distinguish the expanded function set. Consumers
   should let their cache use the returned fingerprint; request shapes stay the
   same.
-- Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
-- Tests: `tests/conformance-gaps.json` lists the 205 shared rows that wait for slice 2, and both suites
-  fail when it differs from what they really skip. Test-only; nothing to do.
+- Tests: the fancy-conformance pin moved from 0.64.0 to 0.71.0 (dev-only).
+  Both suites assert all 687 captured rows pass and no gaps remain in
+  `tests/conformance-gaps.json`.
 - Tests: `tests/fixtures/php-reference.json` now holds TEXT of numbers too large
   to format (`#NUM!` in both legs), which it skipped while the PHP leg printed a
   wrong number. `CONTRIBUTING.md` lists the four behaviours the two legs now

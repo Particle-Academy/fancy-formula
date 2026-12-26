@@ -8,6 +8,7 @@ import * as information from "./information";
 import * as lookup from "./lookup";
 import * as math from "./math";
 import * as operators from "./operators";
+import * as calendar from "./calendar";
 import * as text from "./text-date";
 import * as moreText from "./text-more";
 
@@ -30,6 +31,12 @@ const probe =
     test(v === null || v === undefined ? null : scalarOf(v));
 
 export const EAGER: Record<string, Eager> = {
+  DAYS: calendar.days,
+  DATEDIF: calendar.dateDif,
+  DATEVALUE: calendar.dateValue,
+  WEEKDAY: calendar.weekday,
+  NETWORKDAYS: calendar.networkDays,
+  WORKDAY: calendar.workday,
   ADD: operators.binary("+"),
   MINUS: operators.binary("-"),
   MULTIPLY: operators.binary("*"),

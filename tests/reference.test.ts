@@ -52,7 +52,7 @@ describe("the fixture", () => {
     const { decimals, parses, requests, random, conformance, formats, serials } = REFERENCE;
     expect(decimals.length).toBeGreaterThan(400);
     expect(parses.length).toBeGreaterThan(120);
-    expect(requests.length).toBeGreaterThanOrEqual(74);
+    expect(requests.length).toBeGreaterThanOrEqual(100);
     expect(formats.length).toBeGreaterThan(900);
     expect(serials.length).toBeGreaterThan(200);
     expect(random.rows).toHaveLength(1500);

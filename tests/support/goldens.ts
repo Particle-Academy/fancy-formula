@@ -2,7 +2,7 @@
  * fancy-conformance's Google Sheets goldens (`formula/*`) run against this leg,
  * by the same rules as php/tests/Support/Goldens.php.
  *
- * A row is SKIPPED only when it needs something outside slice 1, decided
+ * A row is SKIPPED only when it needs an unimplemented function, decided
  * STATICALLY from the formula text and never from what the engine returned: a
  * skip read off the engine's own output would hide exactly the bugs the goldens
  * exist to find.
@@ -52,7 +52,7 @@ export const captureId = (row: ConformanceCase): string => row.tags![0];
 export const rowsOf = (suite: string): ConformanceCase[] => loadSuite(suite).cases;
 export const requestOf = (row: ConformanceCase): FormulaRequest => row.input as unknown as FormulaRequest;
 
-/** Why a row is outside slice 1, or null when slice 1 must pass it. */
+/** A statically identified unsupported function, or null when this row must pass. */
 export function skipReason(row: ConformanceCase): string | null {
   const request = requestOf(row);
   const source = request.formulas.result;
@@ -64,7 +64,7 @@ export function skipReason(row: ConformanceCase): string | null {
     return null; // a parse error is in scope: it must come out as FORMULA_SYNTAX
   }
   const later = functions.filter((name) => !KNOWN.has(name));
-  if (later.length > 0) return `slice 2: ${later.join(", ")} not in slice 1`;
+  if (later.length > 0) return `not implemented: ${later.join(", ")}`;
   return null;
 }
 
