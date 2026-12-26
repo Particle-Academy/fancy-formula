@@ -14,6 +14,10 @@ consumer must do.
 
 ### Added
 
+- Named arithmetic, comparison and interval operators share the expression
+  operators' coercions and error order. HYPERLINK is pure label text: it never
+  fetches a URL or creates an active link, and its output obeys the text budget.
+
 - Both languages implement MINIFS, MAXIFS, AVERAGEIFS, COUNTBLANK, MEDIAN,
   LARGE and SMALL. Criteria steps retain their matched-row traces; traversal
   and sorting charge deterministic work before allocating or sorting results.

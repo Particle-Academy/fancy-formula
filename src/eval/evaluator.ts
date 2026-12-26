@@ -228,7 +228,7 @@ export class Evaluator {
   }
 
   /** One scalar binary operation. The left error wins (HYPOTHESIS H-20). */
-  private binary(op: string, a: Scalar, b: Scalar): Scalar {
+  binary(op: string, a: Scalar, b: Scalar): Scalar {
     if (a instanceof ErrorValue) return a;
     if (b instanceof ErrorValue) return b;
     if (op === "&") {

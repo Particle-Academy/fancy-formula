@@ -138,6 +138,9 @@ $cases += [
 ];
 
 $cases += [
+    'named operators and error order' => $f(['a' => '=DIVIDE(1,3)', 'b' => '=ADD(NA(),1/0)', 'c' => '=EQ(NA(),1)', 'd' => '=UPLUS("abc")', 'e' => '=UPLUS(TRUE)', 'f' => '=UMINUS("3")', 'g' => '=UNARY_PERCENT("50")', 'h' => '=ISBETWEEN(5,1,10,NA())'], [], ['trace' => 'full']),
+    'HYPERLINK only returns label data' => $f(['a' => '=HYPERLINK("javascript:throw 1","=1+1")', 'b' => '=HYPERLINK("https://example.com/no-request")', 'c' => '=HYPERLINK(NA(),"label")'], [], ['trace' => 'full']),
+    'HYPERLINK text budget' => $with(['limits' => ['maxTextLength' => 4]], $f('=HYPERLINK("https://example.com","label")', [], ['trace' => 'full'])),
     'statistical criteria and ordering' => $f(['a' => '=MINIFS(v,k,"a")', 'b' => '=MAXIFS(v,k,"a")', 'c' => '=AVERAGEIFS(v,k,"a")', 'd' => '=COUNTBLANK({"",0,FALSE,#N/A})', 'e' => '=MEDIAN(v)', 'f' => '=LARGE(v,2)', 'g' => '=SMALL(v,2)'], ['v' => ['type' => 'range', 'rows' => [[10], [20], [40]]], 'k' => ['type' => 'range', 'rows' => [['a'], ['b'], ['a']]]], ['trace' => 'full']),
     'statistical shape and rank errors' => $f(['a' => '=MINIFS({1,2},{1},1)', 'b' => '=MAXIFS({1},{1,2},1)', 'c' => '=AVERAGEIFS({1,2},{1},1)', 'd' => '=MINIFS({1,1/0},{1,0},1)', 'e' => '=LARGE({1,2},0)', 'f' => '=SMALL({1,2},1E300)', 'g' => '=MEDIAN(1E308,1E308)'], [], ['trace' => 'lookups']),
     'order statistic work budget' => $with(['limits' => ['maxSteps' => 30]], $f('=MEDIAN(r)', ['r' => ['type' => 'range', 'rows' => array_map(static fn (int $x): array => [$x], range(16, 1))]], ['trace' => 'full'])),

@@ -32,6 +32,8 @@ type Row = [name: string, min: number, max: number | null, parity?: "odd" | "eve
 
 const TABLE: Record<FunctionCategory, Row[]> = {
   math: [
+    ["ADD", 2, 2], ["MINUS", 2, 2], ["MULTIPLY", 2, 2], ["DIVIDE", 2, 2], ["POW", 2, 2],
+    ["UMINUS", 1, 1], ["UPLUS", 1, 1], ["UNARY_PERCENT", 1, 1],
     ["SUM", 1, null],
     ["SUMIF", 2, 3],
     ["SUMIFS", 3, null, "odd"],
@@ -72,6 +74,8 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["SMALL", 2, 2],
   ],
   logical: [
+    ["EQ", 2, 2], ["NE", 2, 2], ["GT", 2, 2], ["GTE", 2, 2], ["LT", 2, 2], ["LTE", 2, 2],
+    ["ISBETWEEN", 3, 5],
     ["IF", 2, 3],
     ["IFS", 2, null, "even"],
     ["SWITCH", 3, null],
@@ -111,6 +115,7 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["NA", 0, 0],
   ],
   text: [
+    ["HYPERLINK", 1, 2],
     ["CONCATENATE", 1, null],
     ["CONCAT", 2, 2],
     ["LEN", 1, 1],
@@ -182,8 +187,7 @@ export const DYNAMIC = set("INDIRECT OFFSET");
 
 /** The rest of P1: known names that arrive in a later slice. */
 export const LATER = set(
-  "ADD MINUS MULTIPLY DIVIDE POW UMINUS UPLUS UNARY_PERCENT EQ NE GT GTE LT LTE ISBETWEEN " +
-    "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
+  "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
     "RAND RANDBETWEEN LAMBDA",
 );
 

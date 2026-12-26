@@ -23,6 +23,22 @@ final class Functions
      */
     public const array REGISTRY = [
         // Math
+        'ADD' => ['math', 2, 2, false, null],
+        'MINUS' => ['math', 2, 2, false, null],
+        'MULTIPLY' => ['math', 2, 2, false, null],
+        'DIVIDE' => ['math', 2, 2, false, null],
+        'POW' => ['math', 2, 2, false, null],
+        'UMINUS' => ['math', 1, 1, false, null],
+        'UPLUS' => ['math', 1, 1, false, null],
+        'UNARY_PERCENT' => ['math', 1, 1, false, null],
+        'EQ' => ['logical', 2, 2, false, null],
+        'NE' => ['logical', 2, 2, false, null],
+        'GT' => ['logical', 2, 2, false, null],
+        'GTE' => ['logical', 2, 2, false, null],
+        'LT' => ['logical', 2, 2, false, null],
+        'LTE' => ['logical', 2, 2, false, null],
+        'ISBETWEEN' => ['logical', 3, 5, false, null],
+        'HYPERLINK' => ['text', 1, 2, false, null],
         'SUM' => ['math', 1, null, false, null],
         'SUMIF' => ['math', 2, 3, false, null],
         'SUMIFS' => ['math', 3, null, false, 'odd'],
@@ -156,8 +172,6 @@ final class Functions
      * slice. check() says so instead of calling them unknown-and-made-up.
      */
     public const array LATER = [
-        'ADD', 'MINUS', 'MULTIPLY', 'DIVIDE', 'POW', 'UMINUS', 'UPLUS', 'UNARY_PERCENT',
-        'EQ', 'NE', 'GT', 'GTE', 'LT', 'LTE', 'ISBETWEEN',
         'DAYS', 'DATEDIF', 'DATEVALUE', 'WEEKDAY', 'NETWORKDAYS', 'WORKDAY',
         'RAND', 'RANDBETWEEN', 'LAMBDA',
     ];

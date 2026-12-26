@@ -7,6 +7,7 @@ import * as logical from "./logical";
 import * as information from "./information";
 import * as lookup from "./lookup";
 import * as math from "./math";
+import * as operators from "./operators";
 import * as text from "./text-date";
 import * as moreText from "./text-more";
 
@@ -29,6 +30,22 @@ const probe =
     test(v === null || v === undefined ? null : scalarOf(v));
 
 export const EAGER: Record<string, Eager> = {
+  ADD: operators.binary("+"),
+  MINUS: operators.binary("-"),
+  MULTIPLY: operators.binary("*"),
+  DIVIDE: operators.binary("/"),
+  POW: operators.binary("^"),
+  UMINUS: math.unary((x) => x === 0 ? 0 : -x),
+  UPLUS: (_, [arg]) => scalarOf(arg),
+  UNARY_PERCENT: math.unary((x) => x / 100),
+  EQ: operators.binary("="),
+  NE: operators.binary("<>"),
+  GT: operators.binary(">"),
+  GTE: operators.binary(">="),
+  LT: operators.binary("<"),
+  LTE: operators.binary("<="),
+  ISBETWEEN: operators.between,
+  HYPERLINK: operators.hyperlink,
   SUM: math.aggregate("sum"),
   PRODUCT: math.aggregate("product"),
   MIN: math.aggregate("min"),

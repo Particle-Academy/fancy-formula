@@ -35,6 +35,7 @@ final class Evaluator
     use Library\Logical;
     use Library\Lookup;
     use Library\Math;
+    use Library\Operators;
     use Library\TextDate;
     use Library\TextMore;
 
@@ -475,6 +476,22 @@ final class Evaluator
     private function eager(string $name, array $a, array $nodes): mixed
     {
         return match ($name) {
+            'ADD' => $this->binary('+', $this->scalar($a[0]), $this->scalar($a[1])),
+            'MINUS' => $this->binary('-', $this->scalar($a[0]), $this->scalar($a[1])),
+            'MULTIPLY' => $this->binary('*', $this->scalar($a[0]), $this->scalar($a[1])),
+            'DIVIDE' => $this->binary('/', $this->scalar($a[0]), $this->scalar($a[1])),
+            'POW' => $this->binary('^', $this->scalar($a[0]), $this->scalar($a[1])),
+            'UMINUS' => $this->negate('-', $this->scalar($a[0])),
+            'UPLUS' => $this->scalar($a[0]),
+            'UNARY_PERCENT' => $this->unaryMath($a, static fn (float $x) => $x / 100),
+            'EQ' => $this->binary('=', $this->scalar($a[0]), $this->scalar($a[1])),
+            'NE' => $this->binary('<>', $this->scalar($a[0]), $this->scalar($a[1])),
+            'GT' => $this->binary('>', $this->scalar($a[0]), $this->scalar($a[1])),
+            'GTE' => $this->binary('>=', $this->scalar($a[0]), $this->scalar($a[1])),
+            'LT' => $this->binary('<', $this->scalar($a[0]), $this->scalar($a[1])),
+            'LTE' => $this->binary('<=', $this->scalar($a[0]), $this->scalar($a[1])),
+            'ISBETWEEN' => $this->between($a),
+            'HYPERLINK' => $this->hyperlink($a),
             'SUM' => $this->aggregate($a, 'sum'),
             'PRODUCT' => $this->aggregate($a, 'product'),
             'MIN' => $this->aggregate($a, 'min'),
