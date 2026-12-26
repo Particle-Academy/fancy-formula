@@ -43,6 +43,10 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["MROUND", 2, 2],
     ["CEILING", 1, 2],
     ["FLOOR", 1, 2],
+    ["CEILING.MATH", 1, 3],
+    ["FLOOR.MATH", 1, 3],
+    ["SIGN", 1, 1],
+    ["QUOTIENT", 2, 2],
     ["INT", 1, 1],
     ["TRUNC", 1, 2],
     ["ABS", 1, 1],
@@ -68,6 +72,7 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["IFNA", 2, 2],
     ["AND", 1, null],
     ["OR", 1, null],
+    ["XOR", 1, null],
     ["NOT", 1, 1],
     ["TRUE", 0, 0],
     ["FALSE", 0, 0],
@@ -89,6 +94,10 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["N", 1, 1],
     ["ISBLANK", 1, 1],
     ["ISERROR", 1, 1],
+    ["ISERR", 1, 1],
+    ["ISLOGICAL", 1, 1],
+    ["TYPE", 1, 1],
+    ["ERROR.TYPE", 1, 1],
     ["ISNA", 1, 1],
     ["ISNUMBER", 1, 1],
     ["ISTEXT", 1, 1],
@@ -98,6 +107,23 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["CONCATENATE", 1, null],
     ["CONCAT", 2, 2],
     ["LEN", 1, 1],
+    ["TEXTJOIN", 3, null],
+    ["LEFT", 1, 2],
+    ["RIGHT", 1, 2],
+    ["MID", 3, 3],
+    ["UPPER", 1, 1],
+    ["LOWER", 1, 1],
+    ["PROPER", 1, 1],
+    ["TRIM", 1, 1],
+    ["SUBSTITUTE", 3, 4],
+    ["REPT", 2, 2],
+    ["FIND", 2, 3],
+    ["SEARCH", 2, 3],
+    ["EXACT", 2, 2],
+    ["VALUE", 1, 1],
+    ["CHAR", 1, 1],
+    ["FIXED", 1, 3],
+    ["DOLLAR", 1, 2],
     ["TEXT", 2, 2],
   ],
   date: [
@@ -150,9 +176,8 @@ export const DYNAMIC = set("INDIRECT OFFSET");
 /** The rest of P1: known names that arrive in a later slice. */
 export const LATER = set(
   "ADD MINUS MULTIPLY DIVIDE POW UMINUS UPLUS UNARY_PERCENT EQ NE GT GTE LT LTE ISBETWEEN " +
-    "CEILING.MATH FLOOR.MATH SIGN QUOTIENT MINIFS MAXIFS AVERAGEIFS COUNTBLANK MEDIAN LARGE SMALL " +
-    "XOR ISERR ISLOGICAL TYPE ERROR.TYPE TEXTJOIN LEFT RIGHT MID UPPER LOWER PROPER TRIM SUBSTITUTE " +
-    "REPT FIND SEARCH EXACT VALUE FIXED DOLLAR DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
+    "MINIFS MAXIFS AVERAGEIFS COUNTBLANK MEDIAN LARGE SMALL " +
+    "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
     "RAND RANDBETWEEN LAMBDA",
 );
 

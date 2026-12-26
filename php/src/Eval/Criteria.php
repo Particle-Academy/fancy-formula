@@ -176,7 +176,7 @@ final readonly class Criteria
     }
 
     /** Two code points equal under Unicode case folding, as the TypeScript leg's sameLetter(). */
-    private static function sameLetter(string $a, string $b): bool
+    public static function sameLetter(string $a, string $b): bool
     {
         if ($a === $b || mb_strtolower($a, 'UTF-8') === mb_strtolower($b, 'UTF-8')) {
             return true;

@@ -104,6 +104,7 @@ export class Evaluator {
       case "ref":
         return this.reference(n);
       case "array":
+        this.budget.arrayCells(n.rows.length * n.rows[0].length);
         // HYPOTHESIS H-21: a reference inside an array literal is its value.
         return new Matrix(
           n.rows.map((row) => row.map((cell) => this.scalar(this.evaluate(cell, env, false)))),
@@ -195,6 +196,7 @@ export class Evaluator {
 
   private map1(v: Value, array: boolean, f: (v: Scalar) => Scalar): Value {
     if (!array || !(v instanceof Matrix)) return f(this.scalar(v));
+    this.budget.arrayCells(v.size);
     const rows = v.rows.map((row) => row.map(f));
     this.budget.step(v.size);
     return new Matrix(rows);
@@ -206,6 +208,7 @@ export class Evaluator {
     const [x, y] = [asMatrix(a), asMatrix(b)];
     const height = Math.max(x.height, y.height);
     const width = Math.max(x.width, y.width);
+    this.budget.arrayCells(height * width);
     this.budget.step(height * width);
     const pick = (m: Matrix, r: number, c: number): Scalar => {
       const row = m.height === 1 ? 0 : r;

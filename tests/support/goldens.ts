@@ -14,7 +14,6 @@ import {
   FormulaError,
   type FormulaRequest,
   type ScalarCell,
-  type ScalarInput,
 } from "../../src/index";
 
 export const SUITES = [
@@ -38,12 +37,11 @@ export const SUITES = [
  * keep what the manifest says it kept. Each is still RUN and still ASSERTED, at
  * the precision the export really holds; none is skipped.
  *
- * - `sig10`: the golden holds 10 significant digits under a 5e-15 tolerance.
+ * The three ten-digit numeric captures use their corrected upstream
+ * tolerances from fancy-conformance 0.71.0 without a local allowance.
  * - `tiny`: the golden is exactly 0 where the export flushed a tiny value.
  */
-export const EXPORT_PRECISION: Record<string, "sig10" | "tiny"> = {
-  "E-0122": "sig10",
-  "P-0007": "sig10",
+export const EXPORT_PRECISION: Record<string, "tiny"> = {
   "F-0002": "tiny",
   "F-0023": "tiny",
 };
@@ -67,16 +65,7 @@ export function skipReason(row: ConformanceCase): string | null {
   }
   const later = functions.filter((name) => !KNOWN.has(name));
   if (later.length > 0) return `slice 2: ${later.join(", ")} not in slice 1`;
-  return /TEXT\(/i.test(source) && hasDateCode(request) ? "slice 2: TEXT date and time format codes" : null;
-}
-
-/** Does any TEXT format in the row, literal or read from an input, carry a date or time code? */
-function hasDateCode({ formulas, inputs = {} }: FormulaRequest): boolean {
-  const literals = [...formulas.result.matchAll(/"((?:[^"]|"")*)"/g)].map((m) => m[1]);
-  const values = Object.values(inputs).map((input) => (input as ScalarInput).value);
-  return [...literals, ...values.filter((v) => typeof v === "string")].some(
-    (s) => /[yYdDhHsS]|(?<![0#])[mM]/.test(s.replace(/"[^"]*"/g, "")) && /[a-zA-Z]/.test(s),
-  );
+  return null;
 }
 
 /**
@@ -117,16 +106,15 @@ export function runSuite(suite: string): SuiteResult {
     const pass =
       mode === null
         ? deepEquals(actual, row.expected, row.tolerance)
-        : equalAsExported(mode, actual, row.expected as { value: ScalarCell });
+        : equalAsExported(actual, row.expected as { value: ScalarCell });
     if (pass) result.passed++;
     else result.failed.push({ id, title: row.title, expected: row.expected, actual });
   }
   return result;
 }
 
-function equalAsExported(mode: "sig10" | "tiny", actual: object, { value }: { value: ScalarCell }): boolean {
+function equalAsExported(actual: object, { value }: { value: ScalarCell }): boolean {
   const ours = (actual as { value?: ScalarCell }).value;
   if (ours?.t !== "number" || value.t !== "number") return false;
-  if (mode === "tiny") return value.v === 0 && Math.abs(ours.v) < 1e-15;
-  return ours.v.toExponential(9) === value.v.toExponential(9);
+  return value.v === 0 && Math.abs(ours.v) < 1e-15;
 }

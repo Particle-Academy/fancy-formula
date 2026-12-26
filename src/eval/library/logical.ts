@@ -86,6 +86,24 @@ export const andOr =
     return seen ? result : ErrorValue.value(`${name} found no logical values.`);
   };
 
+/** XOR has AND/OR's coercions but counts the parity of true values. */
+export const xor: Eager = (e, args) => {
+  let seen = false;
+  let odd = false;
+  for (const arg of args) {
+    for (const value of scalarsOf(arg)) {
+      e.budget.step();
+      if (value instanceof ErrorValue) return value;
+      if (arg instanceof Matrix && (value === BLANK || typeof value === "string")) continue;
+      const b = toBool(value);
+      if (b instanceof ErrorValue) return b;
+      seen = true;
+      odd = odd !== b;
+    }
+  }
+  return seen ? odd : ErrorValue.value("XOR found no logical values.");
+};
+
 export const not: Eager = (_, [v]) => {
   const b = toBool(scalarOf(v));
   return b instanceof ErrorValue ? b : !b;

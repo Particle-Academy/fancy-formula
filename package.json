@@ -58,7 +58,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@particle-academy/fancy-conformance": "^0.70.0",
+    "@particle-academy/fancy-conformance": "^0.71.0",
     "@types/node": "^22",
     "tsup": "^8.5.0",
     "typescript": "^5.9.2",

@@ -58,7 +58,7 @@ parameter is optional, so `new Engine()` is exactly the defaults.
 namespace FancyFormula;
 
 final class Engine {
-    public const string ENGINE = 'fancy-formula 0.1.0';   // the engine string in every result
+    public const string ENGINE = 'fancy-formula 0.2.0';   // the engine string in every result
     public const string SPEC = '1';
     public function __construct(?Options $options = null);
     public function check(array $request): CheckReport;
@@ -155,6 +155,12 @@ Consequences, each pinned by a conformance row once P1 lands:
 - An input that breaks its declared constraints refuses the request
   (`FORMULA_INPUT_CONSTRAINT`) before any formula runs: it is the host's data
   error, not a spreadsheet value.
+
+**REPT exception (captured, E-0312).** REPT computes its prospective output
+length in UTF-16 units before allocating text. More than 50,000 units returns
+the spreadsheet value `#VALUE!`, even when the host has a lower text budget.
+At 50,000 units or less, exceeding the host's `maxTextLength` aborts the whole
+run with `FORMULA_LIMIT_TEXT`. This semantic exception applies only to REPT.
 
 **The two deliberate divergences from Google Sheets.** Sheets shows both of
 these as values in the cell; this engine refuses them at `check()`, because a
@@ -257,7 +263,7 @@ exchange `read` output feeds straight in.
 | array | `{"t":"array","rows":[[...]]}` | rectangular; a range reference is a lazy view until materialised. Array outputs are P2 (section 9.3) |
 | lambda | none | can never be an output; reaching one is a `#VALUE!` value |
 
-**HYPOTHESIS H-35**: `TYPE` of an error is 16 and of an array literal is 64.
+`TYPE` of an error is 16 and of an array literal is 64 (E-0291, E-0292).
 
 A number tagged `date` or `datetime` is also reported with a `display` of
 `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`.
@@ -777,6 +783,12 @@ never be exceeded (the request schema enforces the ceilings).
 | Wall clock (checked every 1,024 steps) | `wallClockMs` | 1,000 ms | 30,000 ms | `FORMULA_LIMIT_TIME` |
 | Trace steps | `maxTraceSteps` | 10,000 | 100,000 | sets `truncated` |
 
+REPT has a fixed spreadsheet result ceiling of 50,000 UTF-16 units (E-0312).
+It checks the prospective length before multiplication can overflow or text
+is allocated: a result past that ceiling is `#VALUE!`. A result within that
+ceiling still obeys the configurable host text budget and aborts if it exceeds
+it. The exception does not apply to other text-producing functions.
+
 Iterative solvers (IRR, RATE, XIRR, YIELD) have their own iteration cap matched
 to Sheets; not converging is a `#NUM!` **value**. Steps are the deterministic
 guard; the wall clock is a backstop and the only limit whose outcome can vary
@@ -810,9 +822,9 @@ to the same ids.
 | H-12 | CONFIRMED. Aggregates coerce literal text and booleans and skip them in references; an array literal behaves like a range (SUM({1,"2",TRUE}) is 1). | C-0034, C-0035, C-0036, C-0037, C-0038, C-0039, C-0040, C-0041, C-0042, E-0138 |
 | H-13 | CONFIRMED: number < text < boolean, and "1"=1 is FALSE. Criteria differ: a numeric criterion also matches numeric TEXT (COUNTIF(..., "20") counts the text "20"). | P-0013, C-0043, C-0044, C-0045, C-0055, C-0056, L-0007, L-0008, L-0009, E-0027, E-0030, E-0033, E-0035, E-0157, E-0222 |
 | H-14 | CONFIRMED. Text comparison and lookup are case-insensitive, non-ASCII letters included. | C-0046, C-0047, C-0048, L-0020, L-0021, E-0026, E-0029, E-0038, E-0056, E-0183, E-0241 |
-| H-15 | CONFIRMED for LEN (an emoji is 2). LEFT and MID are slice 2. | E-0309, E-0310, E-0317, E-0325 |
+| H-15 | CONFIRMED. LEN, LEFT and MID count UTF-16 units. A partial surrogate is represented as `?`, matching the exported MID capture and keeping JSON text well formed. | E-0309, E-0310, E-0317, E-0325 |
 | H-16 | CONFIRMED. #NULL! and #ERROR! are Sheets error literals (ERROR.TYPE 1 and 8); the lexer accepts both. | P-0030, P-0031 |
-| H-17 | REFUTED. The export keeps 15 significant digits (K-0002 reads 0.3), and some rows only 10 (SQRT(2) is 1.414213562); tiny values export as 0. Numeric goldens carry a tolerance, and four rows are compared at the precision they really hold. | K-0002, F-0003, F-0004, F-0019, F-0021, F-0023, F-0025, F-0026 |
+| H-17 | REFUTED. The export keeps 15 significant digits (K-0002 reads 0.3), and some rows only 10 (SQRT(2) is 1.414213562); tiny values export as 0. Conformance 0.71.0 corrects the three ten-digit tolerances; only the two tiny-value rows retain local export allowances. | K-0002, F-0003, F-0004, F-0019, F-0021, F-0023, F-0025, F-0026 |
 | H-18 | CONFIRMED. Only "TRUE"/"FALSE" text reads as a boolean; "0" and "yes" are #VALUE!. | C-0026, C-0027, C-0028, C-0029, C-0032, C-0033, E-0173, E-0194, E-0197, E-0200 |
 | H-19 | CONFIRMED. An empty cell is 0 against a number and "" against text. | C-0006, C-0017, C-0049, C-0050, C-0051, C-0052, L-0010, E-0036, E-0039, E-0041 |
 | H-20 | CONFIRMED. The first error in evaluation order wins. | C-0057, C-0058, C-0059, C-0060, C-0061 |
@@ -829,8 +841,8 @@ to the same ids.
 | H-31 | REFUTED. IFERROR with the fallback omitted gives EMPTY, not "". | E-0186 |
 | H-32 | CONFIRMED. POWER(0,0) is 1. (Captured beside it: POWER(0,-1) is #NUM!, POWER(-8,1/3) is -2.) | E-0118 |
 | H-33 | CONFIRMED. SUMPRODUCT over arrays of different sizes is #VALUE!. | E-0063 |
-| H-34 | OPEN. Its row uses REPT, which is slice 2. | E-0312 |
-| H-35 | OPEN. Its rows use TYPE, which is slice 2. | E-0291, E-0292 |
+| H-34 | CONFIRMED for REPT: a result longer than 50,000 UTF-16 units is `#VALUE!`. Host budgets below that remain run-wide aborts (sections 2 and 12). | E-0312 |
+| H-35 | CONFIRMED. Errors have type 16 and array literals type 64. | E-0291, E-0292 |
 
 Also open, and decided outside the capture:
 

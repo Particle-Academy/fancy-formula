@@ -80,7 +80,7 @@ function matches(glob: readonly Glob[], text: readonly string[], checkTime: () =
 const folders = new Map<string, RegExp>();
 
 /** Two code points equal under Unicode simple case folding. */
-function sameLetter(a: string, b: string): boolean {
+export function sameLetter(a: string, b: string): boolean {
   if (a === b || a.toLowerCase() === b.toLowerCase()) return true;
   if (a < "\x80" && b < "\x80") return false;
   // The long s and the Kelvin sign fold without sharing a lower case.

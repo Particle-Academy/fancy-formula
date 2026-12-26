@@ -292,6 +292,29 @@ export const ceilingFloor =
     return settle(snap((name === "CEILING" ? Math.ceil(quotient) : Math.floor(quotient)) * factor));
   };
 
+/** The MATH forms use an absolute factor and invert negative rounding for a nonzero mode. */
+export const mathCeilingFloor = (ceiling: boolean): Eager => (e, args) => {
+  const x = e.number(args[0]);
+  if (x instanceof ErrorValue) return x;
+  const factorValue = e.number(args[1], 1);
+  if (factorValue instanceof ErrorValue) return factorValue;
+  const mode = e.number(args[2]);
+  if (mode instanceof ErrorValue) return mode;
+  const factor = Math.abs(factorValue);
+  if (x === 0 || factor === 0) return 0;
+  const quotient = settle(x / factor);
+  if (quotient instanceof ErrorValue) return quotient;
+  const q = snap(quotient);
+  const up = ceiling !== (x < 0 && mode !== 0);
+  return settle(snap((up ? Math.ceil(q) : Math.floor(q)) * factor));
+};
+
+export const quotient: Eager = binary((x, y) => {
+  if (y === 0) return ErrorValue.div0();
+  const q = settle(x / y);
+  return q instanceof ErrorValue ? q : Math.trunc(q);
+});
+
 /** INT: down to the integer below, on the 15-digit value. */
 export const int: Eager = (e, args) => {
   const x = e.number(args[0]);

@@ -12,8 +12,33 @@ consumer must do.
 
 ## [Unreleased]
 
+### Added
+
+- The shared fixture floor is fancy-conformance 0.71.0. Its three corrected
+  ten-digit tolerances replace the local SQRT/power allowances; DIVIDE keeps
+  its full numeric result. Only the two documented tiny-value export cases
+  retain local allowances.
+
+- Both languages implement CEILING.MATH, FLOOR.MATH, SIGN, QUOTIENT and XOR,
+  including negative rounding modes, finite-result checks and budgeted XOR
+  range traversal.
+
+- Both languages implement ISERR, ISLOGICAL, TYPE and ERROR.TYPE. Array
+  literals and intermediate element-wise arrays enforce maxArrayCells before
+  allocation, including when a scalar information function consumes them.
+
+- Both languages implement the remaining scalar text functions, Unicode
+  UTF-16 slicing and date/time TEXT codes. Text growth and wildcard search
+  obey the configured host budgets. REPT returns the captured `#VALUE!` for a
+  prospective result above its 50,000-unit spreadsheet ceiling before it
+  allocates text; smaller host caps still abort the run.
+
 ### Changed
 
+- The behaviour identifier is `fancy-formula 0.2.0` in both languages, so cached
+  answers and fingerprints distinguish the expanded function set. Consumers
+  should let their cache use the returned fingerprint; request shapes stay the
+  same.
 - Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - Tests: `tests/conformance-gaps.json` lists the 205 shared rows that wait for slice 2, and both suites
   fail when it differs from what they really skip. Test-only; nothing to do.

@@ -1,5 +1,6 @@
 import type { LimitCode } from "../errors";
 import type { Limits } from "../limits";
+import { general } from "../decimal";
 
 /**
  * A broken limit, unwinding the WHOLE run. Internal: `Engine.evaluate()` turns
@@ -58,8 +59,16 @@ export class Budget {
     throw new LimitExceeded(
       "FORMULA_LIMIT_TEXT",
       max,
-      `A text value reached ${length} characters; the limit is ${max}.`,
+      `A text value reached ${general(length)} characters; the limit is ${max}.`,
     );
+  }
+
+  /** Check before allocating an array, including an intermediate result. */
+  arrayCells(cells: number): void {
+    const max = this.limits.get("maxArrayCells");
+    if (cells > max) {
+      throw new LimitExceeded("FORMULA_LIMIT_ARRAY", max, `An array reached ${cells} cells; the limit is ${max}.`);
+    }
   }
 
   rangeCells(cells: number, ref: string): void {

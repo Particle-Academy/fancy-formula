@@ -137,4 +137,22 @@ $cases += [
     'a wildcard over long text' => $f(['a' => '=COUNTIF(t,"*a*a*a*a*b")', 'b' => '=COUNTIF(t,"<>*a*b?")'], ['t' => ['type' => 'range', 'rows' => [[str_repeat('a', 2000)], [str_repeat('a', 2000).'b'], ['b']]]]),
 ];
 
+$cases += [
+    'scalar math modes and finite errors' => $f(['a' => '=CEILING.MATH(-5.5,2,1)', 'b' => '=FLOOR.MATH(-5.5,2,1)', 'c' => '=SIGN(-0.0001)', 'd' => '=QUOTIENT(-5,2)', 'e' => '=CEILING.MATH(1E300,1E-300)', 'f' => '=FLOOR.MATH(1E300,1E-300)', 'g' => '=QUOTIENT(1E300,1E-300)', 'h' => '=SIGN(NA())'], [], ['trace' => 'full']),
+    'XOR parity and coercion' => $f(['a' => '=XOR(TRUE,TRUE)', 'b' => '=XOR(TRUE,FALSE,TRUE)', 'c' => '=XOR(TRUE,1/0)', 'd' => '=XOR({TRUE,"x",FALSE})', 'e' => '=XOR("x")'], [], ['trace' => 'full']),
+    'XOR work budget' => $with(['limits' => ['maxSteps' => 50]], $f('=XOR(r)', ['r' => ['type' => 'range', 'rows' => array_fill(0, 100, [true])]], ['trace' => 'full'])),
+    'information kinds and error numbers' => $f(['a' => '=TYPE({1,2})', 'b' => '=TYPE(NA())', 'c' => '=ISERR(NA())', 'd' => '=ISLOGICAL("TRUE")', 'e' => '=ERROR.TYPE(1/0)', 'f' => '=ERROR.TYPE(1)'], [], ['trace' => 'full']),
+    'array literal budget inside a scalar function' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE({1,2,3})', [], ['trace' => 'full'])),
+    'broadcast array budget' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE(SUMPRODUCT({1;2}*{1,2}))', [], ['trace' => 'full'])),
+    'unary array budget' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE(SUMPRODUCT(-S!A1:A3))', ['S!A1:A3' => ['type' => 'range', 'rows' => [[1], [2], [3]]]], ['trace' => 'full'])),
+    'literal text replacements' => $f(['a' => '=SUBSTITUTE("aa","a","$&")', 'b' => '=SUBSTITUTE("aa","a","$$")', 'c' => '=SUBSTITUTE("ab","b","$`")'], [], ['trace' => 'full']),
+    'text slicing preserves the UTF-16 contract' => $f(['a' => '=LEFT("😀x",1)', 'b' => '=LEFT("😀x",2)', 'c' => '=MID("a😀b",3,1)', 'd' => '=SEARCH("S","aſ")', 'e' => '=UPPER("straße")'], [], ['trace' => 'full']),
+    'REPT at its spreadsheet ceiling' => $f('=LEN(REPT("😀",25000))', [], ['trace' => 'none']),
+    'REPT host budget' => $with(['limits' => ['maxTextLength' => 100]], $f('=LEN(REPT("a",101))', [], ['trace' => 'full'])),
+    'REPT semantic ceiling precedes the host budget' => $with(['limits' => ['maxTextLength' => 100]], $f('=LEN(REPT("a",50001))', [], ['trace' => 'full'])),
+    'huge REPT counts' => $with(['limits' => ['maxSteps' => 30]], $f(['a' => '=REPT("ab",1E300)', 'b' => '=REPT("",1E300)'], [], ['trace' => 'full'])),
+    'a prospective text size before allocation' => $with(['limits' => ['maxTextLength' => 100]], $f('=LEN(FIXED(1,1E300))', [], ['trace' => 'full'])),
+    'text search work is bounded' => $with(['limits' => ['maxSteps' => 50]], $f('=SEARCH("*aaaaaaaaab",hay)', ['hay' => ['type' => 'text', 'value' => str_repeat('a', 200)]], ['trace' => 'full'])),
+];
+
 return array_map(static fn (array $case): array => ['options' => ($case['options'] ?? []) + (str_contains(json_encode($case['request']['formulas'] ?? []) ?: '', 'NOW()') && ! isset($case['options']) && isset($case['request']['outputs']) ? ['clock' => ['2026-10-27T09:30:15', 'Europe/London']] : [])] + $case, $cases);

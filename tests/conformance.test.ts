@@ -15,7 +15,7 @@ import { captureId, EXPORT_PRECISION, requestOf, rowsOf, runSuite, SUITES } from
 import { engineFor, REFERENCE } from "./support/reference";
 
 /** Moved deliberately, with the PHP leg, after re-running every suite in both. */
-const PINNED = "0.70.0";
+const PINNED = "0.71.0";
 
 describe("the pinned fixture set", () => {
   it("is the one installed, and the one both legs declare", () => {
@@ -46,13 +46,13 @@ describe("Google Sheets goldens", () => {
     for (const { reason } of skipped) expect(reason).toMatch(/^slice 2: /);
   });
 
-  it("accounts for all 687 rows: 482 pass and 205 wait for slice 2", () => {
+  it("accounts for all 687 rows: 594 pass and 93 remain", () => {
     const count = (pick: (r: ReturnType<typeof runSuite>) => number): number =>
       [...results.values()].reduce((n, r) => n + pick(r), 0);
     expect(SUITES.flatMap(rowsOf)).toHaveLength(687);
     expect({ passed: count((r) => r.passed), skipped: count((r) => r.skipped.length) }).toEqual({
-      passed: 482,
-      skipped: 205,
+      passed: 594,
+      skipped: 93,
     });
   });
 
@@ -68,7 +68,7 @@ describe("Google Sheets goldens", () => {
   it("names only export-precision rows that exist", () => {
     const ids = new Set(SUITES.flatMap(rowsOf).map(captureId));
     expect(Object.keys(EXPORT_PRECISION).filter((id) => !ids.has(id))).toEqual([]);
-    expect(Object.keys(EXPORT_PRECISION)).toHaveLength(4);
+    expect(Object.keys(EXPORT_PRECISION)).toHaveLength(2);
   });
 });
 

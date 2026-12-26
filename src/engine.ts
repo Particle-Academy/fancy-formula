@@ -50,7 +50,7 @@ export class Engine {
    * into every fingerprint, so it is the same text in every leg: that is what
    * makes a fingerprint from PHP equal one from Node.
    */
-  static readonly ENGINE = "fancy-formula 0.1.0";
+  static readonly ENGINE = "fancy-formula 0.2.0";
   static readonly SPEC = "1";
 
   readonly #options: ResolvedOptions;

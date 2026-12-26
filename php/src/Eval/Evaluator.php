@@ -31,10 +31,12 @@ use FancyFormula\WholePower;
  */
 final class Evaluator
 {
+    use Library\Information;
     use Library\Logical;
     use Library\Lookup;
     use Library\Math;
     use Library\TextDate;
+    use Library\TextMore;
 
     private Recorder $rec;
 
@@ -222,6 +224,7 @@ final class Evaluator
     /** @param array<string, mixed> $n */
     private function arrayLiteral(array $n, array $env): Matrix
     {
+        $this->budget->arrayCells(count($n['rows']) * count($n['rows'][0]));
         $rows = [];
         foreach ($n['rows'] as $row) {
             $out = [];
@@ -249,6 +252,7 @@ final class Evaluator
     private function map1(mixed $v, bool $array, callable $f): mixed
     {
         if ($array && $v instanceof Matrix) {
+            $this->budget->arrayCells($v->height() * $v->width());
             $rows = [];
             foreach ($v->rows as $row) {
                 $rows[] = array_map($f, $row);
@@ -271,6 +275,7 @@ final class Evaluator
         $mb = $b instanceof Matrix ? $b : Matrix::scalar($b);
         $h = max($ma->height(), $mb->height());
         $w = max($ma->width(), $mb->width());
+        $this->budget->arrayCells($h * $w);
         $this->budget->step($h * $w);
         $pick = static function (Matrix $m, int $r, int $c): mixed {
             $rr = $m->height() === 1 ? 0 : $r;
@@ -490,6 +495,10 @@ final class Evaluator
             'MROUND' => $this->mround($a),
             'CEILING' => $this->ceilingFloor($a, true),
             'FLOOR' => $this->ceilingFloor($a, false),
+            'CEILING.MATH' => $this->mathCeilingFloor($a, true),
+            'FLOOR.MATH' => $this->mathCeilingFloor($a, false),
+            'SIGN' => $this->unaryMath($a, static fn (float $x) => (float) ($x <=> 0.0)),
+            'QUOTIENT' => $this->quotient($a),
             'INT' => $this->int($a),
             'ABS' => $this->unaryMath($a, static fn (float $x) => abs($x)),
             'SQRT' => $this->unaryMath($a, static fn (float $x) => $x < 0 ? ErrorValue::num('SQRT of a negative number.') : sqrt($x)),
@@ -497,6 +506,7 @@ final class Evaluator
             'POWER' => $this->binaryMath($a, self::power(...)),
             'AND' => $this->andOr($a, true),
             'OR' => $this->andOr($a, false),
+            'XOR' => $this->xor($a),
             'NOT' => $this->not($a),
             'TRUE' => true,
             'FALSE' => false,
@@ -511,6 +521,10 @@ final class Evaluator
             'N' => $this->n($a[0]),
             'ISBLANK' => $this->scalar($a[0] ?? Blank::get()) instanceof Blank,
             'ISERROR' => $this->scalar($a[0]) instanceof ErrorValue,
+            'ISERR' => ($v = $this->scalar($a[0])) instanceof ErrorValue && $v->code !== '#N/A',
+            'ISLOGICAL' => is_bool($this->scalar($a[0])),
+            'TYPE' => $this->informationType($a[0], $nodes[0]),
+            'ERROR.TYPE' => $this->informationErrorType($a[0]),
             'ISNA' => ($v = $this->scalar($a[0])) instanceof ErrorValue && $v->code === '#N/A',
             'ISNUMBER' => is_float($this->scalar($a[0])),
             'ISTEXT' => is_string($this->scalar($a[0])),
@@ -518,6 +532,18 @@ final class Evaluator
             'CONCATENATE' => $this->concatenate($a),
             'CONCAT' => $this->concatenate([$this->scalar($a[0] ?? Blank::get()), $this->scalar($a[1] ?? Blank::get())]),
             'LEN' => $this->len($a),
+            'TEXTJOIN' => $this->textJoin($a),
+            'REPT' => $this->textRepeat($a),
+            'LEFT', 'RIGHT', 'MID' => $this->textSlice($a, $name),
+            'UPPER', 'LOWER', 'PROPER', 'TRIM' => $this->textCase($a, $name),
+            'SUBSTITUTE' => $this->textSubstitute($a),
+            'FIND' => $this->textFind($a, false),
+            'SEARCH' => $this->textFind($a, true),
+            'EXACT' => $this->textExact($a),
+            'VALUE' => Values::toNumber($this->scalar($a[0] ?? Blank::get())),
+            'CHAR' => $this->textCharacter($a),
+            'FIXED' => $this->textFixed($a, false),
+            'DOLLAR' => $this->textFixed($a, true),
             'TEXT' => $this->text($a),
             'DATE' => $this->date($a),
             'YEAR' => $this->datePart($a, 0),

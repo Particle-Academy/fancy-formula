@@ -33,7 +33,7 @@ use FancyFormula\Value\Values;
  */
 final class Engine
 {
-    public const string ENGINE = 'fancy-formula 0.1.0';
+    public const string ENGINE = 'fancy-formula 0.2.0';
 
     public const string SPEC = '1';
 

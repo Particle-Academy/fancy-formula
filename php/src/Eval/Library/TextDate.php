@@ -49,9 +49,9 @@ trait TextDate
     }
 
     /**
-     * TEXT(value, format) for NUMBER and PERCENT format codes. Date, time and
-     * other codes arrive in a later slice and are a #VALUE! with a detail that
-     * says so, never a guess. Rounding is the decimal-string algorithm (H-05).
+     * TEXT(value, format) for number, percent, date and time format codes.
+     * Unsupported codes return #VALUE!, never a guessed format. Numeric
+     * rounding is the decimal-string algorithm (H-05).
      * A format code read from an input is interpreted: it is a closed grammar.
      */
     private function text(array $a): string|ErrorValue
@@ -69,6 +69,9 @@ trait TextDate
             return is_string($value) ? $value : $x;
         }
         $out = self::numberFormat($x, $format);
+        if ($out === null) {
+            $out = $this->textDateFormat($x, $format);
+        }
         if ($out instanceof ErrorValue) {
             return $out;
         }
@@ -76,6 +79,84 @@ trait TextDate
             return ErrorValue::value("The format \"{$format}\" is not a number or percent format; other TEXT formats arrive in a later slice.");
         }
         $this->budget()->text(Values::length($out));
+
+        return $out;
+    }
+
+    /** Date/time TEXT codes use the same serial calendar, including negative days. */
+    private function textDateFormat(float $value, string $format): string|ErrorValue|null
+    {
+        $sections = self::sections($format);
+        if ($sections === null) {
+            return null;
+        }
+        $section = $sections[$value < 0 && count($sections) > 1 ? 1 : ($value == 0 && count($sections) > 2 ? 2 : 0)];
+        $unquoted = preg_replace('/"[^"]*"|\\\\./u', '', $section);
+        if (preg_match('/[ymdhs]/i', $unquoted) !== 1) {
+            return null;
+        }
+        $day = floor($value);
+        if ($day >= (float) PHP_INT_MAX || $day < (float) PHP_INT_MIN) {
+            return ErrorValue::num('The date is out of range.');
+        }
+        $seconds = (int) floor(($value - $day) * 86400 + 0.5);
+        if ($seconds === 86400) {
+            $day++;
+            $seconds = 0;
+        }
+        $parts = Dates::civilInRange((int) $day);
+        if ($parts === null) {
+            return ErrorValue::num('The date is out of range.');
+        }
+        [$year, $month, $date] = $parts;
+        $week = (((int) $day + 6) % 7 + 7) % 7;
+        $months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        $weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        preg_match_all('/"[^"]*"|\\\\.|AM\/PM|y+|m+|d+|h+|s+|./iu', $section, $matches);
+        $tokens = $matches[0];
+        $twelve = preg_match('/AM\/PM/i', $unquoted) === 1;
+        $last = '';
+        $out = '';
+        foreach ($tokens as $i => $token) {
+            $this->budget()->step();
+            $lower = strtolower($token);
+            $n = strlen($token);
+            if ($token[0] === '"') {
+                $piece = substr($token, 1, -1);
+            } elseif ($token[0] === '\\') {
+                $piece = substr($token, 1);
+            } elseif ($lower === 'am/pm') {
+                $piece = $seconds < 43200 ? 'AM' : 'PM';
+            } elseif (preg_match('/^[ymdhs]+$/', $lower) === 1) {
+                $field = $lower[0];
+                $next = '';
+                for ($j = $i + 1; $j < count($tokens); $j++) {
+                    if (preg_match('/^[ymdhs]+$/i', $tokens[$j]) === 1) {
+                        $next = strtolower($tokens[$j][0]);
+                        break;
+                    }
+                }
+                $minute = $field === 'm' && $n < 3 && ($last === 'h' || $next === 's');
+                $hour = intdiv($seconds, 3600);
+                $piece = match ($field) {
+                    'y' => $n <= 2 ? str_pad((string) (($year % 100 + 100) % 100), 2, '0', STR_PAD_LEFT) : str_pad((string) $year, $n, '0', STR_PAD_LEFT),
+                    'm' => $minute ? (string) intdiv($seconds % 3600, 60) : ($n >= 3 ? ($n === 3 ? substr($months[$month - 1], 0, 3) : ($n === 5 ? $months[$month - 1][0] : $months[$month - 1])) : (string) $month),
+                    'd' => $n >= 3 ? ($n === 3 ? substr($weekdays[$week], 0, 3) : $weekdays[$week]) : (string) $date,
+                    'h' => (string) ($twelve ? (($hour + 11) % 12 + 1) : $hour),
+                    default => (string) ($seconds % 60),
+                };
+                if ($n === 2 && $field !== 'y') {
+                    $piece = str_pad($piece, 2, '0', STR_PAD_LEFT);
+                }
+                $last = $field;
+            } elseif (preg_match('/[a-zA-Z\[\]@?*_]/', $token) === 1) {
+                return null;
+            } else {
+                $piece = $token;
+            }
+            $this->budget()->text(Values::length($out) + Values::length($piece));
+            $out .= $piece;
+        }
 
         return $out;
     }
