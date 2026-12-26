@@ -14,7 +14,7 @@ consumer must do.
 
 ### Changed
 
-- Tests: the fancy-conformance pin moved from 0.64.0 to 0.69.0 (dev-only). No runtime change; nothing to do.
+- Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - Tests: `tests/fixtures/php-reference.json` now holds TEXT of numbers too large
   to format (`#NUM!` in both legs), which it skipped while the PHP leg printed a
   wrong number. `CONTRIBUTING.md` lists the four behaviours the two legs now
