@@ -379,6 +379,41 @@ trait Math
         return self::settle(Decimal::snap($q * $f));
     }
 
+    /** The MATH forms use an absolute factor and invert negative rounding for a nonzero mode. */
+    private function mathCeilingFloor(array $a, bool $ceiling): float|ErrorValue
+    {
+        $x = $this->number($a[0]);
+        $factor = $x instanceof ErrorValue ? $x : $this->number($a[1] ?? null, 1.0);
+        $mode = $factor instanceof ErrorValue ? $factor : $this->number($a[2] ?? null);
+        if ($x instanceof ErrorValue || $factor instanceof ErrorValue || $mode instanceof ErrorValue) {
+            return $x instanceof ErrorValue ? $x : ($factor instanceof ErrorValue ? $factor : $mode);
+        }
+        $factor = abs($factor);
+        if ($x == 0.0 || $factor == 0.0) {
+            return 0.0;
+        }
+        $q = self::settle($x / $factor);
+        if ($q instanceof ErrorValue) {
+            return $q;
+        }
+        $q = Decimal::snap($q);
+        $up = $ceiling !== ($x < 0.0 && $mode != 0.0);
+
+        return self::settle(Decimal::snap(($up ? ceil($q) : floor($q)) * $factor));
+    }
+
+    private function quotient(array $a): float|ErrorValue
+    {
+        return $this->binaryMath($a, static function (float $x, float $y): float|ErrorValue {
+            if ($y == 0.0) {
+                return ErrorValue::div0();
+            }
+            $q = self::settle($x / $y);
+
+            return $q instanceof ErrorValue ? $q : ($q < 0.0 ? ceil($q) : floor($q));
+        });
+    }
+
     /** INT: down to the integer below, on the 15-digit value. */
     private function int(array $a): float|ErrorValue
     {

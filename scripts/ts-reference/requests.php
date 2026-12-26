@@ -138,6 +138,9 @@ $cases += [
 ];
 
 $cases += [
+    'scalar math modes and finite errors' => $f(['a' => '=CEILING.MATH(-5.5,2,1)', 'b' => '=FLOOR.MATH(-5.5,2,1)', 'c' => '=SIGN(-0.0001)', 'd' => '=QUOTIENT(-5,2)', 'e' => '=CEILING.MATH(1E300,1E-300)', 'f' => '=FLOOR.MATH(1E300,1E-300)', 'g' => '=QUOTIENT(1E300,1E-300)', 'h' => '=SIGN(NA())'], [], ['trace' => 'full']),
+    'XOR parity and coercion' => $f(['a' => '=XOR(TRUE,TRUE)', 'b' => '=XOR(TRUE,FALSE,TRUE)', 'c' => '=XOR(TRUE,1/0)', 'd' => '=XOR({TRUE,"x",FALSE})', 'e' => '=XOR("x")'], [], ['trace' => 'full']),
+    'XOR work budget' => $with(['limits' => ['maxSteps' => 50]], $f('=XOR(r)', ['r' => ['type' => 'range', 'rows' => array_fill(0, 100, [true])]], ['trace' => 'full'])),
     'information kinds and error numbers' => $f(['a' => '=TYPE({1,2})', 'b' => '=TYPE(NA())', 'c' => '=ISERR(NA())', 'd' => '=ISLOGICAL("TRUE")', 'e' => '=ERROR.TYPE(1/0)', 'f' => '=ERROR.TYPE(1)'], [], ['trace' => 'full']),
     'array literal budget inside a scalar function' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE({1,2,3})', [], ['trace' => 'full'])),
     'broadcast array budget' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE(SUMPRODUCT({1;2}*{1,2}))', [], ['trace' => 'full'])),

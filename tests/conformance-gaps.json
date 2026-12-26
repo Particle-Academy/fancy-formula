@@ -31,25 +31,6 @@
       "0423-e-workday",
       "0424-e-workday"
     ],
-    "formula/eval-logical": [
-      "0201-e-xor",
-      "0202-e-xor",
-      "0203-e-xor"
-    ],
-    "formula/eval-math": [
-      "0086-e-ceiling-math",
-      "0087-e-ceiling-math",
-      "0088-e-ceiling-math",
-      "0093-e-floor-math",
-      "0094-e-floor-math",
-      "0095-e-floor-math",
-      "0105-e-sign",
-      "0106-e-sign",
-      "0107-e-sign",
-      "0113-e-quotient",
-      "0114-e-quotient",
-      "0115-e-quotient"
-    ],
     "formula/eval-operators": [
       "0001-e-add",
       "0002-e-add",

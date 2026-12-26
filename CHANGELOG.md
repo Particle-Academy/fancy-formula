@@ -14,6 +14,10 @@ consumer must do.
 
 ### Added
 
+- Both languages implement CEILING.MATH, FLOOR.MATH, SIGN, QUOTIENT and XOR,
+  including negative rounding modes, finite-result checks and budgeted XOR
+  range traversal.
+
 - Both languages implement ISERR, ISLOGICAL, TYPE and ERROR.TYPE. Array
   literals and intermediate element-wise arrays enforce maxArrayCells before
   allocation, including when a scalar information function consumes them.

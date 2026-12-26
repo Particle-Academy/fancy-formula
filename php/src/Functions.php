@@ -34,6 +34,10 @@ final class Functions
         'MROUND' => ['math', 2, 2, false, null],
         'CEILING' => ['math', 1, 2, false, null],
         'FLOOR' => ['math', 1, 2, false, null],
+        'CEILING.MATH' => ['math', 1, 3, false, null],
+        'FLOOR.MATH' => ['math', 1, 3, false, null],
+        'SIGN' => ['math', 1, 1, false, null],
+        'QUOTIENT' => ['math', 2, 2, false, null],
         'INT' => ['math', 1, 1, false, null],
         'TRUNC' => ['math', 1, 2, false, null],
         'ABS' => ['math', 1, 1, false, null],
@@ -57,6 +61,7 @@ final class Functions
         'IFNA' => ['logical', 2, 2, true, null],
         'AND' => ['logical', 1, null, false, null],
         'OR' => ['logical', 1, null, false, null],
+        'XOR' => ['logical', 1, null, false, null],
         'NOT' => ['logical', 1, 1, false, null],
         'TRUE' => ['logical', 0, 0, false, null],
         'FALSE' => ['logical', 0, 0, false, null],
@@ -146,9 +151,7 @@ final class Functions
     public const array LATER = [
         'ADD', 'MINUS', 'MULTIPLY', 'DIVIDE', 'POW', 'UMINUS', 'UPLUS', 'UNARY_PERCENT',
         'EQ', 'NE', 'GT', 'GTE', 'LT', 'LTE', 'ISBETWEEN',
-        'CEILING.MATH', 'FLOOR.MATH', 'SIGN', 'QUOTIENT',
         'MINIFS', 'MAXIFS', 'AVERAGEIFS', 'COUNTBLANK', 'MEDIAN', 'LARGE', 'SMALL',
-        'XOR',
         'DAYS', 'DATEDIF', 'DATEVALUE', 'WEEKDAY', 'NETWORKDAYS', 'WORKDAY',
         'RAND', 'RANDBETWEEN', 'LAMBDA',
     ];

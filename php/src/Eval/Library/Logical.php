@@ -139,6 +139,33 @@ trait Logical
         return $seen ? $result : ErrorValue::value(($and ? 'AND' : 'OR').' found no logical values.');
     }
 
+    /** XOR has AND/OR's coercions but counts the parity of true values. */
+    private function xor(array $args): bool|ErrorValue
+    {
+        $seen = false;
+        $odd = false;
+        foreach ($args as $arg) {
+            $values = $arg instanceof Matrix ? $arg->cells() : [$arg ?? Blank::get()];
+            foreach ($values as $value) {
+                $this->budget()->step();
+                if ($value instanceof ErrorValue) {
+                    return $value;
+                }
+                if ($arg instanceof Matrix && ($value instanceof Blank || is_string($value))) {
+                    continue;
+                }
+                $b = Values::toBool($value);
+                if ($b instanceof ErrorValue) {
+                    return $b;
+                }
+                $seen = true;
+                $odd = $odd !== $b;
+            }
+        }
+
+        return $seen ? $odd : ErrorValue::value('XOR found no logical values.');
+    }
+
     private function not(array $args): bool|ErrorValue
     {
         $b = Values::toBool($this->scalar($args[0] ?? Blank::get()));

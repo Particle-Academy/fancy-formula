@@ -43,6 +43,10 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["MROUND", 2, 2],
     ["CEILING", 1, 2],
     ["FLOOR", 1, 2],
+    ["CEILING.MATH", 1, 3],
+    ["FLOOR.MATH", 1, 3],
+    ["SIGN", 1, 1],
+    ["QUOTIENT", 2, 2],
     ["INT", 1, 1],
     ["TRUNC", 1, 2],
     ["ABS", 1, 1],
@@ -68,6 +72,7 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["IFNA", 2, 2],
     ["AND", 1, null],
     ["OR", 1, null],
+    ["XOR", 1, null],
     ["NOT", 1, 1],
     ["TRUE", 0, 0],
     ["FALSE", 0, 0],
@@ -171,8 +176,8 @@ export const DYNAMIC = set("INDIRECT OFFSET");
 /** The rest of P1: known names that arrive in a later slice. */
 export const LATER = set(
   "ADD MINUS MULTIPLY DIVIDE POW UMINUS UPLUS UNARY_PERCENT EQ NE GT GTE LT LTE ISBETWEEN " +
-    "CEILING.MATH FLOOR.MATH SIGN QUOTIENT MINIFS MAXIFS AVERAGEIFS COUNTBLANK MEDIAN LARGE SMALL " +
-    "XOR DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
+    "MINIFS MAXIFS AVERAGEIFS COUNTBLANK MEDIAN LARGE SMALL " +
+    "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
     "RAND RANDBETWEEN LAMBDA",
 );
 
