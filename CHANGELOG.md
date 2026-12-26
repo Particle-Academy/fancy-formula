@@ -14,6 +14,10 @@ consumer must do.
 
 ### Added
 
+- Both languages implement MINIFS, MAXIFS, AVERAGEIFS, COUNTBLANK, MEDIAN,
+  LARGE and SMALL. Criteria steps retain their matched-row traces; traversal
+  and sorting charge deterministic work before allocating or sorting results.
+
 - The shared fixture floor is fancy-conformance 0.71.0. Its three corrected
   ten-digit tolerances replace the local SQRT/power allowances; DIVIDE keeps
   its full numeric result. Only the two documented tiny-value export cases

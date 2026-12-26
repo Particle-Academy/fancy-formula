@@ -241,14 +241,44 @@ export const countIfs: Eager = (e, args) => {
   return result instanceof ErrorValue ? result : result.rows.length;
 };
 
-export const sumIfs: Eager = (e, args) => {
+export const reductionIfs = (kind: Aggregate): Eager => (e, args) => {
   const values = asMatrix(args[0]);
   const result = multiCriteria(e, args.slice(1));
   if (result instanceof ErrorValue) return result;
   const { rows, shape } = result;
   return values.height !== shape.height || values.width !== shape.width
-    ? ErrorValue.value("SUMIFS needs its sum range the same size as the criteria ranges.")
-    : sumRows(values, rows, "sum");
+    ? ErrorValue.value(`${kind.toUpperCase()}IFS needs its sum range the same size as the criteria ranges.`)
+    : sumRows(values, rows, kind);
+};
+
+export const sumIfs: Eager = reductionIfs("sum");
+
+export const countBlank: Eager = (e, args) => {
+  const values = asMatrix(args[0]);
+  e.budget.step(values.size);
+  let count = 0;
+  for (const value of values.cells()) if (value === BLANK || value === "") count++;
+  return count;
+};
+
+/** Sorting has a deterministic n*ceil(log2(n)) work charge before the sort. */
+export const orderStatistic = (kind: "median" | "large" | "small"): Eager => (e, args) => {
+  const xs = numbers(e, kind === "median" ? args : [args[0]]);
+  if (xs instanceof ErrorValue) return xs;
+  const count = xs.length;
+  if (count === 0) return ErrorValue.num("The array contains no numbers.");
+  const rank = kind === "median" ? 1 : e.integer(args[1]);
+  if (rank instanceof ErrorValue) return rank;
+  if (rank < 1 || rank > count) return ErrorValue.num("The rank is outside the numeric array.");
+  let levels = 0;
+  for (let remaining = count - 1; remaining > 0; remaining = Math.floor(remaining / 2)) levels++;
+  e.budget.step(count * levels);
+  xs.sort((a, b) => a - b);
+  if (kind !== "median") return xs[kind === "large" ? count - rank : rank - 1];
+  const middle = Math.floor(count / 2);
+  if (count % 2 === 1) return xs[middle];
+  const sum = xs[middle - 1] + xs[middle];
+  return settle(Number.isFinite(sum) ? sum / 2 : xs[middle - 1] / 2 + xs[middle] / 2);
 };
 
 // ----------------------------------------------------------------- rounding

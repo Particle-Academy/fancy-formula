@@ -138,6 +138,9 @@ $cases += [
 ];
 
 $cases += [
+    'statistical criteria and ordering' => $f(['a' => '=MINIFS(v,k,"a")', 'b' => '=MAXIFS(v,k,"a")', 'c' => '=AVERAGEIFS(v,k,"a")', 'd' => '=COUNTBLANK({"",0,FALSE,#N/A})', 'e' => '=MEDIAN(v)', 'f' => '=LARGE(v,2)', 'g' => '=SMALL(v,2)'], ['v' => ['type' => 'range', 'rows' => [[10], [20], [40]]], 'k' => ['type' => 'range', 'rows' => [['a'], ['b'], ['a']]]], ['trace' => 'full']),
+    'statistical shape and rank errors' => $f(['a' => '=MINIFS({1,2},{1},1)', 'b' => '=MAXIFS({1},{1,2},1)', 'c' => '=AVERAGEIFS({1,2},{1},1)', 'd' => '=MINIFS({1,1/0},{1,0},1)', 'e' => '=LARGE({1,2},0)', 'f' => '=SMALL({1,2},1E300)', 'g' => '=MEDIAN(1E308,1E308)'], [], ['trace' => 'lookups']),
+    'order statistic work budget' => $with(['limits' => ['maxSteps' => 30]], $f('=MEDIAN(r)', ['r' => ['type' => 'range', 'rows' => array_map(static fn (int $x): array => [$x], range(16, 1))]], ['trace' => 'full'])),
     'scalar math modes and finite errors' => $f(['a' => '=CEILING.MATH(-5.5,2,1)', 'b' => '=FLOOR.MATH(-5.5,2,1)', 'c' => '=SIGN(-0.0001)', 'd' => '=QUOTIENT(-5,2)', 'e' => '=CEILING.MATH(1E300,1E-300)', 'f' => '=FLOOR.MATH(1E300,1E-300)', 'g' => '=QUOTIENT(1E300,1E-300)', 'h' => '=SIGN(NA())'], [], ['trace' => 'full']),
     'XOR parity and coercion' => $f(['a' => '=XOR(TRUE,TRUE)', 'b' => '=XOR(TRUE,FALSE,TRUE)', 'c' => '=XOR(TRUE,1/0)', 'd' => '=XOR({TRUE,"x",FALSE})', 'e' => '=XOR("x")'], [], ['trace' => 'full']),
     'XOR work budget' => $with(['limits' => ['maxSteps' => 50]], $f('=XOR(r)', ['r' => ['type' => 'range', 'rows' => array_fill(0, 100, [true])]], ['trace' => 'full'])),

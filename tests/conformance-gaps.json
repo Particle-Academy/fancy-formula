@@ -78,29 +78,6 @@
       "0044-e-isbetween",
       "0045-e-isbetween"
     ],
-    "formula/eval-stat": [
-      "0129-e-minifs",
-      "0130-e-minifs",
-      "0131-e-minifs",
-      "0132-e-maxifs",
-      "0133-e-maxifs",
-      "0134-e-maxifs",
-      "0142-e-averageifs",
-      "0143-e-averageifs",
-      "0144-e-averageifs",
-      "0151-e-countblank",
-      "0152-e-countblank",
-      "0153-e-countblank",
-      "0162-e-median",
-      "0163-e-median",
-      "0164-e-median",
-      "0165-e-large",
-      "0166-e-large",
-      "0167-e-large",
-      "0168-e-small",
-      "0169-e-small",
-      "0170-e-small"
-    ],
     "formula/security": [
       "0019-s"
     ]

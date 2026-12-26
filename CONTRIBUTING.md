@@ -50,8 +50,8 @@ npm test                                      # TypeScript
 npm run lint && npm run build                 # typecheck, then dist/
 ```
 
-Both legs run the same 687 Google Sheets rows from fancy-conformance: 594 pass
-and 93 are skipped with a reason, decided from the formula text.
+Both legs run the same 687 Google Sheets rows from fancy-conformance: 615 pass
+and 72 are skipped with a reason, decided from the formula text.
 
 ## The two legs
 

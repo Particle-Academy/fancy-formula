@@ -293,7 +293,7 @@ trait Math
         return (float) count($result[0]);
     }
 
-    private function sumIfs(array $a, array $nodes): float|ErrorValue
+    private function sumIfs(array $a, array $nodes, string $kind = 'sum'): float|ErrorValue
     {
         $values = $this->asMatrix($a[0]);
         $result = $this->multiCriteria(array_slice($a, 1));
@@ -302,10 +302,62 @@ trait Math
         }
         [$rows, $shape] = $result;
         if ($values->height() !== $shape->height() || $values->width() !== $shape->width()) {
-            return ErrorValue::value('SUMIFS needs its sum range the same size as the criteria ranges.');
+            $name = strtoupper($kind).'IFS';
+
+            return ErrorValue::value("{$name} needs its sum range the same size as the criteria ranges.");
         }
 
-        return $this->sumRows($values, $rows, 'sum');
+        return $this->sumRows($values, $rows, $kind);
+    }
+
+    private function countBlank(array $a): float
+    {
+        $values = $this->asMatrix($a[0]);
+        $this->budget()->step($values->height() * $values->width());
+        $count = 0;
+        foreach ($values->cells() as $value) {
+            if ($value instanceof Blank || $value === '') {
+                $count++;
+            }
+        }
+
+        return (float) $count;
+    }
+
+    /** Sorting has a deterministic n*ceil(log2(n)) work charge before the sort. */
+    private function orderStatistic(array $a, string $kind): float|ErrorValue
+    {
+        $xs = $this->numbers($kind === 'median' ? $a : [$a[0]]);
+        if ($xs instanceof ErrorValue) {
+            return $xs;
+        }
+        $count = count($xs);
+        if ($count === 0) {
+            return ErrorValue::num('The array contains no numbers.');
+        }
+        $rank = $kind === 'median' ? 1.0 : $this->integer($a[1]);
+        if ($rank instanceof ErrorValue) {
+            return $rank;
+        }
+        if ($rank < 1 || $rank > $count) {
+            return ErrorValue::num('The rank is outside the numeric array.');
+        }
+        $levels = 0;
+        for ($remaining = $count - 1; $remaining > 0; $remaining = intdiv($remaining, 2)) {
+            $levels++;
+        }
+        $this->budget()->step($count * $levels);
+        sort($xs, SORT_NUMERIC);
+        if ($kind !== 'median') {
+            return $xs[$kind === 'large' ? $count - (int) $rank : (int) $rank - 1];
+        }
+        $middle = intdiv($count, 2);
+        if ($count % 2 === 1) {
+            return $xs[$middle];
+        }
+        $sum = $xs[$middle - 1] + $xs[$middle];
+
+        return self::settle(is_finite($sum) ? $sum / 2 : $xs[$middle - 1] / 2 + $xs[$middle] / 2);
     }
 
     // --------------------------------------------------------------- rounding

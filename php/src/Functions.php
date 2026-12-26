@@ -53,6 +53,13 @@ final class Functions
         'COUNTIF' => ['statistical', 2, 2, false, null],
         'COUNTIFS' => ['statistical', 2, null, false, 'even'],
         'AVERAGEIF' => ['statistical', 2, 3, false, null],
+        'MINIFS' => ['statistical', 3, null, false, 'odd'],
+        'MAXIFS' => ['statistical', 3, null, false, 'odd'],
+        'AVERAGEIFS' => ['statistical', 3, null, false, 'odd'],
+        'COUNTBLANK' => ['statistical', 1, 1, false, null],
+        'MEDIAN' => ['statistical', 1, null, false, null],
+        'LARGE' => ['statistical', 2, 2, false, null],
+        'SMALL' => ['statistical', 2, 2, false, null],
         // Logical (LET is a syntax node, listed for the inventory)
         'IF' => ['logical', 2, 3, true, null],
         'IFS' => ['logical', 2, null, true, 'even'],
@@ -125,7 +132,7 @@ final class Functions
     public const array LOOKUPS = ['VLOOKUP', 'HLOOKUP', 'XLOOKUP', 'INDEX', 'MATCH', 'LOOKUP'];
 
     /** Functions whose rows trace criteria. */
-    public const array CRITERIA = ['SUMIF', 'SUMIFS', 'COUNTIF', 'COUNTIFS', 'AVERAGEIF'];
+    public const array CRITERIA = ['SUMIF', 'SUMIFS', 'COUNTIF', 'COUNTIFS', 'AVERAGEIF', 'MINIFS', 'MAXIFS', 'AVERAGEIFS'];
 
     /** Need a host clock (FORMULA_NEEDS_CLOCK without one). */
     public const array CLOCK = ['NOW', 'TODAY'];
@@ -151,7 +158,6 @@ final class Functions
     public const array LATER = [
         'ADD', 'MINUS', 'MULTIPLY', 'DIVIDE', 'POW', 'UMINUS', 'UPLUS', 'UNARY_PERCENT',
         'EQ', 'NE', 'GT', 'GTE', 'LT', 'LTE', 'ISBETWEEN',
-        'MINIFS', 'MAXIFS', 'AVERAGEIFS', 'COUNTBLANK', 'MEDIAN', 'LARGE', 'SMALL',
         'DAYS', 'DATEDIF', 'DATEVALUE', 'WEEKDAY', 'NETWORKDAYS', 'WORKDAY',
         'RAND', 'RANDBETWEEN', 'LAMBDA',
     ];

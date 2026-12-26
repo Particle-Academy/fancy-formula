@@ -63,6 +63,13 @@ const TABLE: Record<FunctionCategory, Row[]> = {
     ["COUNTIF", 2, 2],
     ["COUNTIFS", 2, null, "even"],
     ["AVERAGEIF", 2, 3],
+    ["MINIFS", 3, null, "odd"],
+    ["MAXIFS", 3, null, "odd"],
+    ["AVERAGEIFS", 3, null, "odd"],
+    ["COUNTBLANK", 1, 1],
+    ["MEDIAN", 1, null],
+    ["LARGE", 2, 2],
+    ["SMALL", 2, 2],
   ],
   logical: [
     ["IF", 2, 3],
@@ -154,7 +161,7 @@ export const LAZY = set("IF IFS SWITCH IFERROR IFNA CHOOSE");
 
 /** Functions whose calls trace as lookup or criteria steps at level `lookups`. */
 export const TRACED = set(
-  "VLOOKUP HLOOKUP XLOOKUP INDEX MATCH LOOKUP SUMIF SUMIFS COUNTIF COUNTIFS AVERAGEIF",
+  "VLOOKUP HLOOKUP XLOOKUP INDEX MATCH LOOKUP SUMIF SUMIFS COUNTIF COUNTIFS AVERAGEIF MINIFS MAXIFS AVERAGEIFS",
 );
 
 /** Need a host clock (FORMULA_NEEDS_CLOCK without one). */
@@ -176,7 +183,6 @@ export const DYNAMIC = set("INDIRECT OFFSET");
 /** The rest of P1: known names that arrive in a later slice. */
 export const LATER = set(
   "ADD MINUS MULTIPLY DIVIDE POW UMINUS UPLUS UNARY_PERCENT EQ NE GT GTE LT LTE ISBETWEEN " +
-    "MINIFS MAXIFS AVERAGEIFS COUNTBLANK MEDIAN LARGE SMALL " +
     "DAYS DATEDIF DATEVALUE WEEKDAY NETWORKDAYS WORKDAY " +
     "RAND RANDBETWEEN LAMBDA",
 );
