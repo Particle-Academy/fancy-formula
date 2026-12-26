@@ -12,8 +12,20 @@ consumer must do.
 
 ## [Unreleased]
 
+### Added
+
+- Both languages implement the remaining scalar text functions, Unicode
+  UTF-16 slicing and date/time TEXT codes. Text growth and wildcard search
+  obey the configured host budgets. REPT returns the captured `#VALUE!` for a
+  prospective result above its 50,000-unit spreadsheet ceiling before it
+  allocates text; smaller host caps still abort the run.
+
 ### Changed
 
+- The behaviour identifier is `fancy-formula 0.2.0` in both languages, so cached
+  answers and fingerprints distinguish the expanded function set. Consumers
+  should let their cache use the returned fingerprint; request shapes stay the
+  same.
 - Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - Tests: `tests/conformance-gaps.json` lists the 205 shared rows that wait for slice 2, and both suites
   fail when it differs from what they really skip. Test-only; nothing to do.

@@ -35,6 +35,7 @@ final class Evaluator
     use Library\Lookup;
     use Library\Math;
     use Library\TextDate;
+    use Library\TextMore;
 
     private Recorder $rec;
 
@@ -518,6 +519,18 @@ final class Evaluator
             'CONCATENATE' => $this->concatenate($a),
             'CONCAT' => $this->concatenate([$this->scalar($a[0] ?? Blank::get()), $this->scalar($a[1] ?? Blank::get())]),
             'LEN' => $this->len($a),
+            'TEXTJOIN' => $this->textJoin($a),
+            'REPT' => $this->textRepeat($a),
+            'LEFT', 'RIGHT', 'MID' => $this->textSlice($a, $name),
+            'UPPER', 'LOWER', 'PROPER', 'TRIM' => $this->textCase($a, $name),
+            'SUBSTITUTE' => $this->textSubstitute($a),
+            'FIND' => $this->textFind($a, false),
+            'SEARCH' => $this->textFind($a, true),
+            'EXACT' => $this->textExact($a),
+            'VALUE' => Values::toNumber($this->scalar($a[0] ?? Blank::get())),
+            'CHAR' => $this->textCharacter($a),
+            'FIXED' => $this->textFixed($a, false),
+            'DOLLAR' => $this->textFixed($a, true),
             'TEXT' => $this->text($a),
             'DATE' => $this->date($a),
             'YEAR' => $this->datePart($a, 0),

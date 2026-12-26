@@ -1,12 +1,13 @@
 /** The registry's implementations. `functions.ts` says which names exist; this says what they do. */
 import type { AstNode } from "../../syntax/ast";
-import { ErrorValue, BLANK, type Scalar, type Value } from "../../value/values";
+import { ErrorValue, BLANK, toNumber, type Scalar, type Value } from "../../value/values";
 import { asMatrix, scalarOf, type Arg } from "../args";
 import type { Env, Evaluator } from "../evaluator";
 import * as logical from "./logical";
 import * as lookup from "./lookup";
 import * as math from "./math";
 import * as text from "./text-date";
+import * as moreText from "./text-more";
 
 /** Arguments arrive evaluated; `nodes` are their syntax, for a trace's labels. */
 export type Eager = (e: Evaluator, args: Arg[], nodes: AstNode[]) => Value;
@@ -75,6 +76,23 @@ export const EAGER: Record<string, Eager> = {
   CONCATENATE: text.concatenate,
   CONCAT: (e, [a, b], nodes) => text.concatenate(e, [scalarOf(a), scalarOf(b)], nodes),
   LEN: text.len,
+  TEXTJOIN: moreText.join,
+  REPT: moreText.repeat,
+  LEFT: moreText.slice("LEFT"),
+  RIGHT: moreText.slice("RIGHT"),
+  MID: moreText.slice("MID"),
+  UPPER: moreText.letterCase("UPPER"),
+  LOWER: moreText.letterCase("LOWER"),
+  PROPER: moreText.letterCase("PROPER"),
+  TRIM: moreText.letterCase("TRIM"),
+  SUBSTITUTE: moreText.substitute,
+  FIND: moreText.find(false),
+  SEARCH: moreText.find(true),
+  EXACT: moreText.exact,
+  VALUE: (_, args) => toNumber(scalarOf(args[0])),
+  CHAR: moreText.character,
+  FIXED: moreText.fixed(false),
+  DOLLAR: moreText.fixed(true),
   TEXT: text.text,
   DATE: text.date,
   YEAR: text.datePart(0),

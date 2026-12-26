@@ -6,6 +6,7 @@ use FancyFormula\Engine;
 use FancyFormula\Functions;
 use FancyFormula\Limits;
 use FancyFormula\Options;
+use FancyFormula\Seed;
 use FancyFormula\Tests\Support\SchemaValidator;
 
 /*
@@ -32,7 +33,7 @@ dataset('diagnostics', [
     'too long' => [['version' => 1, 'formulas' => ['x' => '=1+1'], 'limits' => ['maxFormulaBytes' => 3]], 'FORMULA_TOO_LONG@x'],
     'too deep' => [['version' => 1, 'formulas' => ['x' => '=((1))'], 'limits' => ['maxDepth' => 2]], 'FORMULA_TOO_DEEP@x'],
     'unknown function' => [['version' => 1, 'formulas' => ['x' => '=FROB(1)']], 'FORMULA_UNKNOWN_FUNCTION@x'],
-    'a later-slice function' => [['version' => 1, 'formulas' => ['x' => '=TEXTJOIN(",",TRUE,"a")']], 'FORMULA_UNKNOWN_FUNCTION@x'],
+    'a later-slice function with its seed' => [['version' => 1, 'formulas' => ['x' => '=RAND()']], 'FORMULA_UNKNOWN_FUNCTION@x', new Options(random: Seed::fromString('check-control'))],
     'LAMBDA, parsed but not evaluated' => [['version' => 1, 'formulas' => ['x' => '=LAMBDA(a,a)(1)']], 'FORMULA_UNKNOWN_FUNCTION@x'],
     'unknown name' => [['version' => 1, 'formulas' => ['x' => '=qty*2']], 'FORMULA_UNKNOWN_NAME@x'],
     'a sheetless cell in a name-bound formula' => [['version' => 1, 'formulas' => ['x' => '=A1']], 'FORMULA_UNKNOWN_NAME@x'],
@@ -51,8 +52,8 @@ dataset('diagnostics', [
     'an output naming no formula' => [['version' => 1, 'formulas' => ['x' => '=1'], 'outputs' => ['y' => []]], 'FORMULA_INPUT_INVALID@y'],
 ]);
 
-test('check() reports', function (array $request, string $expected) {
-    expect(codes($request))->toContain($expected);
+test('check() reports', function (array $request, string $expected, ?Options $options = null) {
+    expect(codes($request, $options))->toContain($expected);
 })->with('diagnostics');
 
 test('a cycle is FORMULA_CIRCULAR with the path closing on its first binding', function () {

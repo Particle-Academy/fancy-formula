@@ -1,5 +1,6 @@
 import type { LimitCode } from "../errors";
 import type { Limits } from "../limits";
+import { general } from "../decimal";
 
 /**
  * A broken limit, unwinding the WHOLE run. Internal: `Engine.evaluate()` turns
@@ -58,7 +59,7 @@ export class Budget {
     throw new LimitExceeded(
       "FORMULA_LIMIT_TEXT",
       max,
-      `A text value reached ${length} characters; the limit is ${max}.`,
+      `A text value reached ${general(length)} characters; the limit is ${max}.`,
     );
   }
 

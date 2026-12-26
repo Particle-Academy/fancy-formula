@@ -77,33 +77,8 @@ final class Goldens
         if ($later !== []) {
             return 'slice 2: '.implode(', ', $later).' not in slice 1';
         }
-        // TEXT is in slice 1 for number and percent codes only.
-        if (preg_match('/TEXT\(/i', $source) === 1 && self::textDateCode($case)) {
-            return 'slice 2: TEXT date and time format codes';
-        }
 
         return null;
-    }
-
-    /** Does any TEXT format in the row (literal or read from an input) carry a date or time code? */
-    private static function textDateCode(array $case): bool
-    {
-        $strings = [];
-        preg_match_all('/"((?:[^"]|"")*)"/', (string) $case['input']['formulas']['result'], $m);
-        array_push($strings, ...$m[1]);
-        foreach ($case['input']['inputs'] ?? [] as $input) {
-            if (is_string($input['value'] ?? null)) {
-                $strings[] = $input['value'];
-            }
-        }
-        foreach ($strings as $s) {
-            $unquoted = preg_replace('/"[^"]*"/', '', $s);
-            if (preg_match('/[yYdDhHsS]|(?<![0#])[mM]/', (string) $unquoted) === 1 && preg_match('/^[^a-zA-Z]*$/', $s) !== 1) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

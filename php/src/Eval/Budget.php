@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FancyFormula\Eval;
 
+use FancyFormula\Decimal;
 use FancyFormula\Limits;
 
 /**
@@ -55,11 +56,12 @@ final class Budget
     }
 
     /** A text value longer than maxTextLength UTF-16 units aborts (HYPOTHESIS H-34). */
-    public function text(int $length): void
+    public function text(int|float $length): void
     {
         $max = $this->limits->get('maxTextLength');
         if ($length > $max) {
-            throw new LimitExceeded('FORMULA_LIMIT_TEXT', $max, "A text value reached {$length} characters; the limit is {$max}.");
+            $shown = is_int($length) ? (string) $length : Decimal::general($length);
+            throw new LimitExceeded('FORMULA_LIMIT_TEXT', $max, "A text value reached {$shown} characters; the limit is {$max}.");
         }
     }
 

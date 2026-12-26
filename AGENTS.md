@@ -110,7 +110,7 @@ A request (`schema/request.schema.json`):
 - **Providers are synchronous.** A TypeScript provider that returns a promise
   gives `#VALUE!`. Fetch first, then evaluate.
 - **The engine string is not the package version.** Both runtimes report
-  `fancy-formula 0.1.0` because it is hashed into the fingerprint; it moves when
+  `fancy-formula 0.2.0` because it is hashed into the fingerprint; it moves when
   answers can change.
 - **Raw numbers must be finite.** TypeScript refuses `NaN` and `Infinity` inputs
   with `FORMULA_INPUT_INVALID`.

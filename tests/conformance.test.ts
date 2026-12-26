@@ -46,13 +46,13 @@ describe("Google Sheets goldens", () => {
     for (const { reason } of skipped) expect(reason).toMatch(/^slice 2: /);
   });
 
-  it("accounts for all 687 rows: 482 pass and 205 wait for slice 2", () => {
+  it("accounts for all 687 rows: 558 pass and 129 remain", () => {
     const count = (pick: (r: ReturnType<typeof runSuite>) => number): number =>
       [...results.values()].reduce((n, r) => n + pick(r), 0);
     expect(SUITES.flatMap(rowsOf)).toHaveLength(687);
     expect({ passed: count((r) => r.passed), skipped: count((r) => r.skipped.length) }).toEqual({
-      passed: 482,
-      skipped: 205,
+      passed: 558,
+      skipped: 129,
     });
   });
 

@@ -30,7 +30,7 @@ test('new Engine() is the defaults, and check/evaluate return objects with toArr
         ->and($a->toArray())->toBe($b->toArray())
         ->and($a->ok())->toBeTrue()
         ->and($a->toArray()['engine'])->toBe(Engine::ENGINE)
-        ->and(Engine::ENGINE)->toBe('fancy-formula 0.1.0');
+        ->and(Engine::ENGINE)->toBe('fancy-formula 0.2.0');
     expect((new Engine)->check(req('=1+1')))->toBeInstanceOf(CheckReport::class);
 });
 

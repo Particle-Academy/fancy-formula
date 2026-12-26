@@ -14,7 +14,6 @@ import {
   FormulaError,
   type FormulaRequest,
   type ScalarCell,
-  type ScalarInput,
 } from "../../src/index";
 
 export const SUITES = [
@@ -67,16 +66,7 @@ export function skipReason(row: ConformanceCase): string | null {
   }
   const later = functions.filter((name) => !KNOWN.has(name));
   if (later.length > 0) return `slice 2: ${later.join(", ")} not in slice 1`;
-  return /TEXT\(/i.test(source) && hasDateCode(request) ? "slice 2: TEXT date and time format codes" : null;
-}
-
-/** Does any TEXT format in the row, literal or read from an input, carry a date or time code? */
-function hasDateCode({ formulas, inputs = {} }: FormulaRequest): boolean {
-  const literals = [...formulas.result.matchAll(/"((?:[^"]|"")*)"/g)].map((m) => m[1]);
-  const values = Object.values(inputs).map((input) => (input as ScalarInput).value);
-  return [...literals, ...values.filter((v) => typeof v === "string")].some(
-    (s) => /[yYdDhHsS]|(?<![0#])[mM]/.test(s.replace(/"[^"]*"/g, "")) && /[a-zA-Z]/.test(s),
-  );
+  return null;
 }
 
 /**

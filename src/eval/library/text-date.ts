@@ -1,6 +1,6 @@
 /** Text (CONCATENATE, CONCAT, LEN, TEXT) and date functions. */
 import { asciiUpper } from "../../bytes";
-import { addMonths, dateParts, fromParts } from "../../dates";
+import { addMonths, civil, dateParts, foldSerial, fromParts } from "../../dates";
 import { general, roundTo, toFixedExact } from "../../decimal";
 import { ErrorValue, toNumber, toText } from "../../value/values";
 import { scalarOf, scalarsOf } from "../args";
@@ -27,9 +27,9 @@ export const len: Eager = (_, [v]) => {
 };
 
 /**
- * TEXT(value, format) for NUMBER and PERCENT format codes. Date, time and other
- * codes arrive in a later slice and are a #VALUE! with a detail that says so,
- * never a guess. Rounding is the decimal-string algorithm (H-05).
+ * TEXT(value, format) for number, percent, date and time codes. Unsupported
+ * codes return #VALUE!, never a guessed format. Numeric rounding uses the
+ * decimal-string algorithm (H-05).
  */
 export const text: Eager = (e, args) => {
   const value = scalarOf(args[0]);
@@ -38,7 +38,8 @@ export const text: Eager = (e, args) => {
   if (format instanceof ErrorValue) return format;
   const x = toNumber(value);
   if (x instanceof ErrorValue) return typeof value === "string" ? value : x;
-  const out = numberFormat(x, format);
+  let out = numberFormat(x, format);
+  if (out === null) out = dateFormat(e, x, format);
   if (out === null) {
     return ErrorValue.value(
       `The format "${format}" is not a number or percent format; other TEXT formats arrive in a later slice.`,
@@ -47,6 +48,62 @@ export const text: Eager = (e, args) => {
   if (typeof out === "string") e.budget.text(out.length);
   return out;
 };
+
+/** Date/time TEXT codes share the serial calendar, including negative days. */
+function dateFormat(e: Parameters<Eager>[0], value: number, format: string): string | ErrorValue | null {
+  const all = sections(format);
+  if (all === null) return null;
+  const section = all[value < 0 && all.length > 1 ? 1 : value === 0 && all.length > 2 ? 2 : 0];
+  const unquoted = section.replace(/"[^"]*"|\\./gu, "");
+  if (!/[ymdhs]/i.test(unquoted)) return null;
+  let day = Math.floor(value);
+  if (day >= 2 ** 63 || day < -(2 ** 63)) return ErrorValue.num("The date is out of range.");
+  let seconds = Math.floor((value - day) * 86400 + 0.5);
+  if (seconds === 86400) { day++; seconds = 0; }
+  const at = foldSerial(day);
+  if (at === null) return ErrorValue.num("The date is out of range.");
+  const [firstYear, month, date] = civil(at.day);
+  const year = BigInt(firstYear) + at.cycles * 400n;
+  const week = ((at.day + 6) % 7 + 7) % 7;
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const tokens = section.match(/"[^"]*"|\\.|AM\/PM|y+|m+|d+|h+|s+|./giu) ?? [];
+  const twelve = /AM\/PM/i.test(unquoted);
+  let last = "";
+  let out = "";
+  for (let i = 0; i < tokens.length; i++) {
+    e.budget.step();
+    const token = tokens[i];
+    const lower = token.toLowerCase();
+    const n = token.length;
+    let piece: string;
+    if (token[0] === '"') piece = token.slice(1, -1);
+    else if (token[0] === "\\") piece = token.slice(1);
+    else if (lower === "am/pm") piece = seconds < 43200 ? "AM" : "PM";
+    else if (/^[ymdhs]+$/.test(lower)) {
+      const field = lower[0];
+      let next = "";
+      for (let j = i + 1; j < tokens.length; j++) {
+        if (/^[ymdhs]+$/i.test(tokens[j])) { next = tokens[j][0].toLowerCase(); break; }
+      }
+      const minute = field === "m" && n < 3 && (last === "h" || next === "s");
+      const hour = Math.floor(seconds / 3600);
+      switch (field) {
+        case "y": piece = n <= 2 ? String((year % 100n + 100n) % 100n).padStart(2, "0") : String(year).padStart(n, "0"); break;
+        case "m": piece = minute ? String(Math.floor(seconds % 3600 / 60)) : n >= 3 ? n === 3 ? months[month - 1].slice(0, 3) : n === 5 ? months[month - 1][0] : months[month - 1] : String(month); break;
+        case "d": piece = n >= 3 ? n === 3 ? weekdays[week].slice(0, 3) : weekdays[week] : String(date); break;
+        case "h": piece = String(twelve ? (hour + 11) % 12 + 1 : hour); break;
+        default: piece = String(seconds % 60);
+      }
+      if (n === 2 && field !== "y") piece = piece.padStart(2, "0");
+      last = field;
+    } else if (/[a-zA-Z\[\]@?*_]/.test(token)) return null;
+    else piece = token;
+    e.budget.text(out.length + piece.length);
+    out += piece;
+  }
+  return out;
+}
 
 /** Most decimals the reference prints; a longer pattern shows no more. */
 const MAX_DECIMALS = 53;
