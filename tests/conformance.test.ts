@@ -14,7 +14,7 @@ import { captureId, EXPORT_PRECISION, requestOf, rowsOf, runSuite, SUITES } from
 import { engineFor, REFERENCE } from "./support/reference";
 
 /** Moved deliberately, with the PHP leg, after re-running every suite in both. */
-const PINNED = "0.64.0";
+const PINNED = "0.69.0";
 
 describe("the pinned fixture set", () => {
   it("is the one installed, and the one both legs declare", () => {
