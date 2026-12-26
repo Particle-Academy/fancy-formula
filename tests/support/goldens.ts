@@ -37,12 +37,11 @@ export const SUITES = [
  * keep what the manifest says it kept. Each is still RUN and still ASSERTED, at
  * the precision the export really holds; none is skipped.
  *
- * - `sig10`: the golden holds 10 significant digits under a 5e-15 tolerance.
+ * The three ten-digit numeric captures use their corrected upstream
+ * tolerances from fancy-conformance 0.71.0 without a local allowance.
  * - `tiny`: the golden is exactly 0 where the export flushed a tiny value.
  */
-export const EXPORT_PRECISION: Record<string, "sig10" | "tiny"> = {
-  "E-0122": "sig10",
-  "P-0007": "sig10",
+export const EXPORT_PRECISION: Record<string, "tiny"> = {
   "F-0002": "tiny",
   "F-0023": "tiny",
 };
@@ -107,16 +106,15 @@ export function runSuite(suite: string): SuiteResult {
     const pass =
       mode === null
         ? deepEquals(actual, row.expected, row.tolerance)
-        : equalAsExported(mode, actual, row.expected as { value: ScalarCell });
+        : equalAsExported(actual, row.expected as { value: ScalarCell });
     if (pass) result.passed++;
     else result.failed.push({ id, title: row.title, expected: row.expected, actual });
   }
   return result;
 }
 
-function equalAsExported(mode: "sig10" | "tiny", actual: object, { value }: { value: ScalarCell }): boolean {
+function equalAsExported(actual: object, { value }: { value: ScalarCell }): boolean {
   const ours = (actual as { value?: ScalarCell }).value;
   if (ours?.t !== "number" || value.t !== "number") return false;
-  if (mode === "tiny") return value.v === 0 && Math.abs(ours.v) < 1e-15;
-  return ours.v.toExponential(9) === value.v.toExponential(9);
+  return value.v === 0 && Math.abs(ours.v) < 1e-15;
 }

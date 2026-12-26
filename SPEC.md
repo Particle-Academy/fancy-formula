@@ -824,7 +824,7 @@ to the same ids.
 | H-14 | CONFIRMED. Text comparison and lookup are case-insensitive, non-ASCII letters included. | C-0046, C-0047, C-0048, L-0020, L-0021, E-0026, E-0029, E-0038, E-0056, E-0183, E-0241 |
 | H-15 | CONFIRMED. LEN, LEFT and MID count UTF-16 units. A partial surrogate is represented as `?`, matching the exported MID capture and keeping JSON text well formed. | E-0309, E-0310, E-0317, E-0325 |
 | H-16 | CONFIRMED. #NULL! and #ERROR! are Sheets error literals (ERROR.TYPE 1 and 8); the lexer accepts both. | P-0030, P-0031 |
-| H-17 | REFUTED. The export keeps 15 significant digits (K-0002 reads 0.3), and some rows only 10 (SQRT(2) is 1.414213562); tiny values export as 0. Numeric goldens carry a tolerance, and four rows are compared at the precision they really hold. | K-0002, F-0003, F-0004, F-0019, F-0021, F-0023, F-0025, F-0026 |
+| H-17 | REFUTED. The export keeps 15 significant digits (K-0002 reads 0.3), and some rows only 10 (SQRT(2) is 1.414213562); tiny values export as 0. Conformance 0.71.0 corrects the three ten-digit tolerances; only the two tiny-value rows retain local export allowances. | K-0002, F-0003, F-0004, F-0019, F-0021, F-0023, F-0025, F-0026 |
 | H-18 | CONFIRMED. Only "TRUE"/"FALSE" text reads as a boolean; "0" and "yes" are #VALUE!. | C-0026, C-0027, C-0028, C-0029, C-0032, C-0033, E-0173, E-0194, E-0197, E-0200 |
 | H-19 | CONFIRMED. An empty cell is 0 against a number and "" against text. | C-0006, C-0017, C-0049, C-0050, C-0051, C-0052, L-0010, E-0036, E-0039, E-0041 |
 | H-20 | CONFIRMED. The first error in evaluation order wins. | C-0057, C-0058, C-0059, C-0060, C-0061 |

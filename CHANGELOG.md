@@ -14,6 +14,11 @@ consumer must do.
 
 ### Added
 
+- The shared fixture floor is fancy-conformance 0.71.0. Its three corrected
+  ten-digit tolerances replace the local SQRT/power allowances; DIVIDE keeps
+  its full numeric result. Only the two documented tiny-value export cases
+  retain local allowances.
+
 - Both languages implement CEILING.MATH, FLOOR.MATH, SIGN, QUOTIENT and XOR,
   including negative rounding modes, finite-result checks and budgeted XOR
   range traversal.

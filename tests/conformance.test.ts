@@ -15,7 +15,7 @@ import { captureId, EXPORT_PRECISION, requestOf, rowsOf, runSuite, SUITES } from
 import { engineFor, REFERENCE } from "./support/reference";
 
 /** Moved deliberately, with the PHP leg, after re-running every suite in both. */
-const PINNED = "0.70.0";
+const PINNED = "0.71.0";
 
 describe("the pinned fixture set", () => {
   it("is the one installed, and the one both legs declare", () => {
@@ -68,7 +68,7 @@ describe("Google Sheets goldens", () => {
   it("names only export-precision rows that exist", () => {
     const ids = new Set(SUITES.flatMap(rowsOf).map(captureId));
     expect(Object.keys(EXPORT_PRECISION).filter((id) => !ids.has(id))).toEqual([]);
-    expect(Object.keys(EXPORT_PRECISION)).toHaveLength(4);
+    expect(Object.keys(EXPORT_PRECISION)).toHaveLength(2);
   });
 });
 

@@ -1,5 +1,5 @@
 {
-  "fixtures": "0.70.0",
+  "fixtures": "0.71.0",
   "gaps": {
     "formula/dates": [
       "0021-d",

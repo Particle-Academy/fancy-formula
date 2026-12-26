@@ -15,11 +15,11 @@ use ParticleAcademy\Conformance\Conformance;
  * asserted at the precision the export really kept.
  *
  * composer.lock is not committed, so the require-dev constraint is the only
- * thing CI resolves from. It is a caret on one minor (`^0.70.0`, patches only),
+ * thing CI resolves from. It is a caret on one minor (`^0.71.0`, patches only),
  * and the installed version is still asserted exactly. Move it only after
  * re-running every suite here against the new version.
  */
-const FORMULA_SUITE_VERSION = '0.70.0';
+const FORMULA_SUITE_VERSION = '0.71.0';
 
 it('runs against the pinned fixture set, and says which', function (): void {
     echo "\nfancy-conformance installed: ".Conformance::version().', pinned: '.FORMULA_SUITE_VERSION."\n";
@@ -101,5 +101,5 @@ it('names only export-precision rows that exist, and nothing else', function ():
     foreach (array_keys(Goldens::EXPORT_PRECISION) as $id) {
         expect($ids)->toContain($id);
     }
-    expect(count(Goldens::EXPORT_PRECISION))->toBe(4);
+    expect(count(Goldens::EXPORT_PRECISION))->toBe(2);
 });
