@@ -12,6 +12,8 @@ consumer must do.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
 ### Added
 
 - Both languages implement DAYS, DATEDIF, DATEVALUE, WEEKDAY, NETWORKDAYS
