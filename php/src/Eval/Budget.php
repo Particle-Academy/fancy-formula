@@ -65,6 +65,15 @@ final class Budget
         }
     }
 
+    /** Check before allocating an array, including an intermediate result. */
+    public function arrayCells(int $cells): void
+    {
+        $max = $this->limits->get('maxArrayCells');
+        if ($cells > $max) {
+            throw new LimitExceeded('FORMULA_LIMIT_ARRAY', $max, "An array reached {$cells} cells; the limit is {$max}.");
+        }
+    }
+
     /** $cells is a float when the count overflows 64 bits: always past the limit. */
     public function rangeCells(int|float $cells, string $ref): void
     {

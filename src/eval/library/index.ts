@@ -4,6 +4,7 @@ import { ErrorValue, BLANK, toNumber, type Scalar, type Value } from "../../valu
 import { asMatrix, scalarOf, type Arg } from "../args";
 import type { Env, Evaluator } from "../evaluator";
 import * as logical from "./logical";
+import * as information from "./information";
 import * as lookup from "./lookup";
 import * as math from "./math";
 import * as text from "./text-date";
@@ -69,6 +70,10 @@ export const EAGER: Record<string, Eager> = {
   N: logical.n,
   ISBLANK: (_, [v]) => scalarOf(v) === BLANK,
   ISERROR: probe((v) => v instanceof ErrorValue),
+  ISERR: probe((v) => v instanceof ErrorValue && v.code !== "#N/A"),
+  ISLOGICAL: probe((v) => typeof v === "boolean"),
+  TYPE: information.typeOf,
+  "ERROR.TYPE": information.errorType,
   ISNA: probe((v) => v instanceof ErrorValue && v.code === "#N/A"),
   ISNUMBER: probe((v) => typeof v === "number"),
   ISTEXT: probe((v) => typeof v === "string"),

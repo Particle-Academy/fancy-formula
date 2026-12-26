@@ -31,6 +31,7 @@ use FancyFormula\WholePower;
  */
 final class Evaluator
 {
+    use Library\Information;
     use Library\Logical;
     use Library\Lookup;
     use Library\Math;
@@ -223,6 +224,7 @@ final class Evaluator
     /** @param array<string, mixed> $n */
     private function arrayLiteral(array $n, array $env): Matrix
     {
+        $this->budget->arrayCells(count($n['rows']) * count($n['rows'][0]));
         $rows = [];
         foreach ($n['rows'] as $row) {
             $out = [];
@@ -250,6 +252,7 @@ final class Evaluator
     private function map1(mixed $v, bool $array, callable $f): mixed
     {
         if ($array && $v instanceof Matrix) {
+            $this->budget->arrayCells($v->height() * $v->width());
             $rows = [];
             foreach ($v->rows as $row) {
                 $rows[] = array_map($f, $row);
@@ -272,6 +275,7 @@ final class Evaluator
         $mb = $b instanceof Matrix ? $b : Matrix::scalar($b);
         $h = max($ma->height(), $mb->height());
         $w = max($ma->width(), $mb->width());
+        $this->budget->arrayCells($h * $w);
         $this->budget->step($h * $w);
         $pick = static function (Matrix $m, int $r, int $c): mixed {
             $rr = $m->height() === 1 ? 0 : $r;
@@ -512,6 +516,10 @@ final class Evaluator
             'N' => $this->n($a[0]),
             'ISBLANK' => $this->scalar($a[0] ?? Blank::get()) instanceof Blank,
             'ISERROR' => $this->scalar($a[0]) instanceof ErrorValue,
+            'ISERR' => ($v = $this->scalar($a[0])) instanceof ErrorValue && $v->code !== '#N/A',
+            'ISLOGICAL' => is_bool($this->scalar($a[0])),
+            'TYPE' => $this->informationType($a[0], $nodes[0]),
+            'ERROR.TYPE' => $this->informationErrorType($a[0]),
             'ISNA' => ($v = $this->scalar($a[0])) instanceof ErrorValue && $v->code === '#N/A',
             'ISNUMBER' => is_float($this->scalar($a[0])),
             'ISTEXT' => is_string($this->scalar($a[0])),

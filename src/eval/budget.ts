@@ -63,6 +63,14 @@ export class Budget {
     );
   }
 
+  /** Check before allocating an array, including an intermediate result. */
+  arrayCells(cells: number): void {
+    const max = this.limits.get("maxArrayCells");
+    if (cells > max) {
+      throw new LimitExceeded("FORMULA_LIMIT_ARRAY", max, `An array reached ${cells} cells; the limit is ${max}.`);
+    }
+  }
+
   rangeCells(cells: number, ref: string): void {
     const max = this.limits.get("maxRangeCells");
     if (cells <= max) return;

@@ -263,7 +263,7 @@ exchange `read` output feeds straight in.
 | array | `{"t":"array","rows":[[...]]}` | rectangular; a range reference is a lazy view until materialised. Array outputs are P2 (section 9.3) |
 | lambda | none | can never be an output; reaching one is a `#VALUE!` value |
 
-**HYPOTHESIS H-35**: `TYPE` of an error is 16 and of an array literal is 64.
+`TYPE` of an error is 16 and of an array literal is 64 (E-0291, E-0292).
 
 A number tagged `date` or `datetime` is also reported with a `display` of
 `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`.
@@ -842,7 +842,7 @@ to the same ids.
 | H-32 | CONFIRMED. POWER(0,0) is 1. (Captured beside it: POWER(0,-1) is #NUM!, POWER(-8,1/3) is -2.) | E-0118 |
 | H-33 | CONFIRMED. SUMPRODUCT over arrays of different sizes is #VALUE!. | E-0063 |
 | H-34 | CONFIRMED for REPT: a result longer than 50,000 UTF-16 units is `#VALUE!`. Host budgets below that remain run-wide aborts (sections 2 and 12). | E-0312 |
-| H-35 | OPEN. Its rows use TYPE, which is slice 2. | E-0291, E-0292 |
+| H-35 | CONFIRMED. Errors have type 16 and array literals type 64. | E-0291, E-0292 |
 
 Also open, and decided outside the capture:
 

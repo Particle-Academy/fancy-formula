@@ -14,6 +14,10 @@ consumer must do.
 
 ### Added
 
+- Both languages implement ISERR, ISLOGICAL, TYPE and ERROR.TYPE. Array
+  literals and intermediate element-wise arrays enforce maxArrayCells before
+  allocation, including when a scalar information function consumes them.
+
 - Both languages implement the remaining scalar text functions, Unicode
   UTF-16 slicing and date/time TEXT codes. Text growth and wildcard search
   obey the configured host budgets. REPT returns the captured `#VALUE!` for a

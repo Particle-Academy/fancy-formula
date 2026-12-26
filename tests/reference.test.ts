@@ -63,7 +63,7 @@ describe("the fixture", () => {
     const codes = new Set(REFERENCE.requests.map(({ evaluate }) => (evaluate as { code?: string }).code ?? "ok"));
     // Time is the one limit no two machines hit at the same place.
     const reachable = LIMIT_CODES.filter(
-      (c) => !["FORMULA_LIMIT_TIME", "FORMULA_LIMIT_ARRAY", "FORMULA_LIMIT_LAMBDA_DEPTH"].includes(c),
+      (c) => !["FORMULA_LIMIT_TIME", "FORMULA_LIMIT_LAMBDA_DEPTH"].includes(c),
     );
     expect([...codes].sort()).toEqual(["ok", ...REFUSAL_CODES, ...reachable].sort());
   });

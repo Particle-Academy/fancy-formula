@@ -138,6 +138,10 @@ $cases += [
 ];
 
 $cases += [
+    'information kinds and error numbers' => $f(['a' => '=TYPE({1,2})', 'b' => '=TYPE(NA())', 'c' => '=ISERR(NA())', 'd' => '=ISLOGICAL("TRUE")', 'e' => '=ERROR.TYPE(1/0)', 'f' => '=ERROR.TYPE(1)'], [], ['trace' => 'full']),
+    'array literal budget inside a scalar function' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE({1,2,3})', [], ['trace' => 'full'])),
+    'broadcast array budget' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE(SUMPRODUCT({1;2}*{1,2}))', [], ['trace' => 'full'])),
+    'unary array budget' => $with(['limits' => ['maxArrayCells' => 2]], $f('=TYPE(SUMPRODUCT(-S!A1:A3))', ['S!A1:A3' => ['type' => 'range', 'rows' => [[1], [2], [3]]]], ['trace' => 'full'])),
     'literal text replacements' => $f(['a' => '=SUBSTITUTE("aa","a","$&")', 'b' => '=SUBSTITUTE("aa","a","$$")', 'c' => '=SUBSTITUTE("ab","b","$`")'], [], ['trace' => 'full']),
     'text slicing preserves the UTF-16 contract' => $f(['a' => '=LEFT("😀x",1)', 'b' => '=LEFT("😀x",2)', 'c' => '=MID("a😀b",3,1)', 'd' => '=SEARCH("S","aſ")', 'e' => '=UPPER("straße")'], [], ['trace' => 'full']),
     'REPT at its spreadsheet ceiling' => $f('=LEN(REPT("😀",25000))', [], ['trace' => 'none']),
