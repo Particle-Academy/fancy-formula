@@ -12,6 +12,15 @@ consumer must do.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+### Security
+
+- **TypeScript: `TRIM`, `DATEVALUE` and `TEXT` take linear time on long text.** One cell with 50,000
+  characters, the most a cell may hold, could keep the engine busy for about four seconds, longer than
+  `wallClockMs` allows, because that limit is checked between steps. The answers are the same. Upgrade if
+  you evaluate formulas or cell text that other people write. PHP was not affected.
+
 ### Changed
 
 - Tests: the fancy-conformance pin moved from 0.71.0 to 0.72.0 (dev-only). No runtime change; nothing to do.

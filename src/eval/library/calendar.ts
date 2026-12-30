@@ -1,5 +1,6 @@
 /** Locale-independent calendar functions and budgeted working-day traversal. */
 import { civil, daysInMonth, fromParts, serial } from "../../dates";
+import { trimBoth } from "../../trim";
 import { BLANK, ErrorValue, toNumber, toText } from "../../value/values";
 import { asMatrix, scalarOf, type Arg } from "../args";
 import type { Evaluator } from "../evaluator";
@@ -8,7 +9,7 @@ import type { Eager } from "./index";
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 function parseDateText(raw: string): number | ErrorValue {
-  const text = raw.replace(/^[ \t]+|[ \t]+$/g, "");
+  const text = trimBoth(raw, " \t");
   let year: number, month: number, day: number;
   let m: RegExpExecArray | null;
   if ((m = /^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})$/.exec(text)) && m[0] === text) {

@@ -1,4 +1,5 @@
 /** Text (CONCATENATE, CONCAT, LEN, TEXT) and date functions. */
+import { trimRight } from "../../trim";
 import { asciiUpper } from "../../bytes";
 import { addMonths, civil, dateParts, foldSerial, fromParts } from "../../dates";
 import { general, roundTo, toFixedExact } from "../../decimal";
@@ -127,8 +128,12 @@ export function numberFormat(x: number, format: string): string | ErrorValue | n
   const [int, decimals = ""] = digits.split(".");
 
   let shown = int.replace(/^0+/, "").padStart(whole.replaceAll("#", "").length, "0");
-  if (grouping) shown = shown.replace(/(?<=\d)(?=(?:\d{3})+$)/g, ",");
-  const least = fraction.replace(/#+$/, "").length;
+  if (grouping) {
+    const groups: string[] = [];
+    for (let i = shown.length; i > 0; i -= 3) groups.unshift(shown.slice(Math.max(0, i - 3), i));
+    shown = groups.join(",");
+  }
+  const least = trimRight(fraction, "#").length;
   let end = decimals.length;
   while (end > least && decimals[end - 1] === "0") end--;
   const point = fraction !== "" && (end > 0 || section.includes("."));

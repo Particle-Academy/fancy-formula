@@ -1,4 +1,5 @@
 /** Scalar text functions; output growth and matching share the evaluation budget. */
+import { trimBoth } from "../../trim";
 import { roundTo, scientific } from "../../decimal";
 import { ErrorValue, toBool, toNumber, toText } from "../../value/values";
 import { scalarOf, scalarsOf } from "../args";
@@ -71,7 +72,7 @@ export const letterCase = (kind: "UPPER" | "LOWER" | "PROPER" | "TRIM"): Eager =
   const text = toText(scalarOf(args[0]));
   if (text instanceof ErrorValue) return text;
   const out = kind === "UPPER" ? text.toUpperCase() : kind === "LOWER" ? text.toLowerCase()
-    : kind === "TRIM" ? text.replace(/^[ \t\r\n\0\v]+|[ \t\r\n\0\v]+$/g, "").replace(/[ \t\r\n\v\f]+/g, " ")
+    : kind === "TRIM" ? trimBoth(text, " \t\r\n\0\v").replace(/[ \t\r\n\v\f]+/g, " ")
     : text.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toUpperCase());
   e.budget.text(out.length);
   e.budget.step(text.length);

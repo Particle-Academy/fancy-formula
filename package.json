@@ -1,6 +1,6 @@
 {
   "name": "@particle-academy/fancy-formula",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A deterministic spreadsheet-formula engine with Google Sheets semantics: the TypeScript leg. Formulas are code, inputs are always values, and every output carries a trace of what it read. Zero runtime dependencies.",
   "license": "MIT",
   "type": "module",
